@@ -61,10 +61,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     mit_motors_parse(&DM4340_01, rx_data ,DM4340P);
                     break;
                 }
-                case 0x15:
-                {
-                    mit_motors_parse(&LZEL05_05, rx_data ,LZEL05);
-                }
+
 
 
                 default:
@@ -88,6 +85,24 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     get_motor_measure(&motor_can2_data[i], rx_data);
                     break;
                 }
+                case 0x13:
+                {
+                    mit_motors_parse(&LZEL05_03, rx_data ,LZEL05);
+                    break;
+                }
+                case 0x14:
+                {
+                    mit_motors_parse(&LZEL05_04, rx_data ,LZEL05);
+                    break;
+                }
+                case 0x15:
+                {
+                    mit_motors_parse(&LZEL05_05, rx_data ,LZEL05);
+                    break;
+                }
+
+
+
                 default:
                     break;
             }

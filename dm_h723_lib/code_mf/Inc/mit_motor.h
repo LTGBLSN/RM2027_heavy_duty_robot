@@ -111,6 +111,8 @@
 #define LZEL05_T_MAX 6.0f
 
 extern struct mit_motor DM4340_01 ;
+extern struct mit_motor LZEL05_03 ;
+extern struct mit_motor LZEL05_04 ;
 extern struct mit_motor LZEL05_05 ;
 
 struct mit_motor{

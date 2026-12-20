@@ -8,13 +8,13 @@
 #include "fdcan.h"
 
 struct mit_motor DM4340_01 ;
+struct mit_motor LZEL05_03 ;
+struct mit_motor LZEL05_04 ;
 struct mit_motor LZEL05_05 ;
 
 void mit_motor_init()
 {
 
-
-    //第一个电机
     memset(&DM4340_01, 0, sizeof(DM4340_01));//清零
     DM4340_01.motor_type = DM4340P ;
     DM4340_01.can_id = 0x01 ;
@@ -22,12 +22,26 @@ void mit_motor_init()
     DM4340_01.can_channel = CAN_CHANNEL_1 ;
     DM4340_01.give_tor = 0.0f ;
 
-    //第二个电机
+
+    memset(&LZEL05_03, 0, sizeof(LZEL05_03));//清零
+    LZEL05_03.motor_type = LZEL05 ;
+    LZEL05_03.can_id = 0x03 ;
+    LZEL05_03.can_master_id = 0x13 ;
+    LZEL05_03.can_channel = CAN_CHANNEL_2 ;
+    LZEL05_03.give_tor = 0.0f ;
+
+    memset(&LZEL05_04, 0, sizeof(LZEL05_04));//清零
+    LZEL05_04.motor_type = LZEL05 ;
+    LZEL05_04.can_id = 0x04 ;
+    LZEL05_04.can_master_id = 0x14 ;
+    LZEL05_04.can_channel = CAN_CHANNEL_2 ;
+    LZEL05_04.give_tor = 0.0f ;
+
     memset(&LZEL05_05, 0, sizeof(LZEL05_05));//清零
     LZEL05_05.motor_type = LZEL05 ;
     LZEL05_05.can_id = 0x05 ;
     LZEL05_05.can_master_id = 0x15 ;
-    LZEL05_05.can_channel = CAN_CHANNEL_1 ;
+    LZEL05_05.can_channel = CAN_CHANNEL_2 ;
     LZEL05_05.give_tor = 0.0f ;
 
 
