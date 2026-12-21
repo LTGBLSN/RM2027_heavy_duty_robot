@@ -103,6 +103,8 @@ void arm_motor_speed_pid_compute()
     LZEL05_04.give_tor = arm_el05_04_speed_pid_loop(LZEL05_04.give_speed);
     LZEL05_05.give_tor = arm_el05_05_speed_pid_loop(LZEL05_05.give_speed);
 
+
+
 }
 
 void arm_el05_03_speed_pid_init(void)
@@ -124,7 +126,7 @@ float arm_el05_03_speed_pid_loop(float arm_el05_03_speed_set_loop)
 void arm_el05_04_speed_pid_init(void)
 {
     static fp32 arm_el05_04_speed_kpkikd[3] = {ARM_LZEL05_ID4_SPEED_PID_KP,ARM_LZEL05_ID4_SPEED_PID_KI,ARM_LZEL05_ID4_SPEED_PID_KD};
-    PID_init(&ARM_EL05_04_speed_pid,PID_POSITION,arm_el05_04_speed_kpkikd,ARM_LZEL05_SPEED_PID_OUT_MAX,ARM_LZEL05_SPEED_PID_KI_MAX);
+    PID_init(&ARM_EL05_04_speed_pid,PID_POSITION,arm_el05_04_speed_kpkikd,ARM_LZEL05_CLAW_SPEED_PID_OUT_MAX,ARM_LZEL05_CLAW_SPEED_PID_KI_MAX);
 
 }
 

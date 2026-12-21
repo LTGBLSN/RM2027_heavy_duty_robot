@@ -18,7 +18,7 @@ void DEBUG_UART_TASK()
         usart1_printf("%f,%f,%f \r\n",
             LZEL05_05.return_angle,
             LZEL05_04.return_angle,
-            LZEL05_04.give_tor);
+            LZEL05_05.give_tor);
         osDelay(1);
     }
 }
