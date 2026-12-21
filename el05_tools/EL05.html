@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EL05 · 达妙 USB2CAN 调试台</title>
+<style>
+:root{color-scheme:light;--ink:#172e34;--muted:#516970;--line:#cdd9d8;--accent:#006c62;--paper:#fff;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#edf2f1;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#102e32;color:white;border-bottom:4px solid #50c8aa}header>div,main{max-width:1240px;margin:auto;padding:22px clamp(16px,4vw,48px)}header>div,.head,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.head,header>div{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,32px);letter-spacing:-.04em}h1 b{font:700 1em var(--mono);color:#85e6c7;margin-right:10px}h2{font-size:18px;margin-bottom:12px}header small{color:#b5cbc9}main{display:grid;gap:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.section{display:grid;gap:13px;align-content:start}.section h2{margin:0}.row{align-items:end;gap:8px}.row label{flex:1;min-width:80px}label{display:grid;gap:4px;font-size:13px;color:var(--muted)}input,select,button{font:inherit;color:var(--ink);border:1px solid #afc1bf;border-radius:5px;padding:8px 11px;min-height:39px}input,select{width:100%;background:#fbfcfc}input{font-family:var(--mono)}button{background:white;cursor:pointer;font-weight:600}button:hover:enabled{border-color:var(--accent);background:#edf8f4}button.primary{background:var(--accent);color:white;border-color:var(--accent)}button.primary:hover:enabled{background:#00554c}.stop{color:#9f2f23;border-color:#d79c91;background:#fff5f3}button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #64b7ac;outline-offset:2px}.badge{border:1px solid #527477;border-radius:20px;padding:4px 12px;color:#d6e8e5;font-size:13px}.badge.on{color:#86f4ca}.note,small{font-size:13px;color:var(--muted)}#notice{padding:9px 13px;background:#e2eeeb;border-left:3px solid #398a7a;overflow-wrap:anywhere}#notice.error{background:#fce9e5;border-color:#b64c37;color:#7d3025}.metric{font:600 21px var(--mono);color:var(--accent);min-height:29px;overflow-wrap:anywhere}.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;border-top:1px solid var(--line);padding-top:12px}.strip span{display:block;font:600 17px var(--mono)}.strip small{display:block}summary{cursor:pointer;color:var(--accent);font-weight:600}details[open]>summary{margin-bottom:10px}pre{background:#10292e;color:#bde3da;border-radius:6px;margin:12px 0 0;padding:14px;max-height:260px;overflow:auto;font:12px/1.65 var(--mono);min-height:84px}.head h2{margin:0}#found button{font:13px var(--mono)}.wide{flex:2!important}output{display:block} @media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:15px}.strip{grid-template-columns:1fr 1fr}.row label{min-width:100px}main{padding:14px}.head{align-items:flex-start}}
+main>* , .grid>* , .section>* {min-width:0}
+[hidden]{display:none!important}
+.toggle{display:flex;align-items:center;gap:6px;white-space:nowrap}.toggle input{width:15px;height:15px;min-height:0;accent-color:var(--accent)}
+</style>
+<header><div><h1><b>EL05</b>电机调试台</h1><span id="link" class="badge">串口未连接</span></div></header>
+<main>
+<section class="card section"><h2>达妙 USB2CAN · 连接与寻址</h2>
+<div class="row"><label class="wide">当前通信协议<select id="proto"><option value="ext">RobStride 私有 · 扩展帧</option><option value="mit" selected>EL05 MIT · 标准帧</option></select></label>
+<label>串口波特率<input id="baud" value="921600" inputmode="numeric"></label>
+<label>电机 ID<input id="motor" value="0x01"></label><label>本机 MID<input id="master" value="0x0B"></label>
+<button id="connect" class="primary">选择 COM 口</button><button id="disconnect">断开</button></div>
+<div class="row"><button id="identify">查询当前 ID</button><button id="scan">扫描 ID</button><button id="cancelScan" hidden>停止扫描</button><button id="setBus">设置模块为 1 Mbps</button><small>单电机调试 · ID 可输入十进制或 0x 十六进制</small></div>
+<div id="found" class="row" hidden></div>
+<output role="status" id="notice">等待连接。请用 Windows Chrome 或 Edge 打开，并关闭占用串口的软件。</output></section>
+<div class="grid">
+<section class="card section"><h2>设备配置</h2>
+<div class="row"><label>新电机 ID<input id="nextId" value="0x02"></label><button id="changeId">写入电机 ID</button></div>
+<div class="row"><label>新设备 MID<input id="nextMid" value="0x22"></label><button id="changeMid">写入设备 MID</button></div>
+<div class="row"><button id="zero">当前位置设零</button><button id="switchProto">切至 MIT 协议</button></div>
+<small>首次切换前请验证适配器标准帧收发。协议写入后，给电机断电重上电，再点击“验证新协议”。</small><button id="verify" hidden>验证新协议</button></section>
+<section class="card section"><h2>参数读取</h2><label>寄存器<select id="param"></select></label>
+<div class="row"><button id="readParam">读取参数</button><button id="mitDiag">MIT 只读诊断</button><output class="metric" id="value">—</output></div>
+<small id="paramHint"></small>
+<div class="strip" id="telemetry"><div><small>角度 / rad</small><span>—</span></div><div><small>转速 / rad/s</small><span>—</span></div><div><small>力矩 / N·m</small><span>—</span></div><div><small>温度 / °C</small><span>—</span></div></div><small id="stamp">等待状态反馈</small></section>
+</div>
+<section class="card section"><h2>力矩测试</h2><div class="row"><label>目标力矩 / N·m<input type="number" id="torque" min="-6" max="6" step="0.01" value="0"></label><label>持续时间 / ms<input type="number" id="duration" min="50" max="1000" step="10" value="200"></label><button id="pulse" class="primary">发送限时力矩</button><button id="stop" class="stop">停止并失能</button></div>
+<small>电机会运动。先固定电机、留出行程；浏览器断连后无法发送停止帧。首次带载前请验证驱动器 CAN 超时保护。</small></section>
+<section class="card"><div class="head"><h2>通信日志</h2><div class="row"><label class="toggle"><input type="checkbox" id="raw">串口原始字节</label><button id="test">离线自检</button><button id="clear">清空</button></div></div><pre id="log" aria-label="通信日志">等待收发帧…</pre></section>
+</main>
+<script>
+'use strict';
+// EL05 protocol and USB-CAN codec. All frame IDs below are bus IDs.
+const $ = id => document.getElementById(id);
+const hex = (n,width=2) => n.toString(16).toUpperCase().padStart(width,'0');
+const bytes = data => Array.from(data,b=>hex(b)).join(' ');
+const view = a => new DataView(a.buffer,a.byteOffset,a.byteLength);
+const frame = (ext,id,data=[]) => {const d=new Uint8Array(8);d.set(data);return {ext,id,data:d}};
+const eframe = (c,type,data=[],field=c.h) => frame(true,type*0x1000000+field*256+c.m,data);
+const mcmd = (c,op,arg=255) => frame(false,c.m,[255,255,255,255,255,255,arg,op]);
+const isExt = c => c.p==='ext';
+const queryFrame = c => isExt(c)?eframe(c,0):mcmd(c,0xfb,0);
+const stopFrame = c => isExt(c)?eframe(c,4):mcmd(c,0xfd);
+const zeroFrame = c => isExt(c)?eframe(c,6,[1]):mcmd(c,0xfe);
+const enableFrame = c => isExt(c)?eframe(c,3):mcmd(c,0xfc);
+const idFrame = (c,n) => isExt(c)?eframe(c,7,[],n*256+c.h):mcmd(c,0xfa,n);
+const switchFrame = c => isExt(c)?eframe(c,25,[1,2,3,4,5,6,2,0]):mcmd(c,0xfd,0);
+const typeOf = f => f.id>>>24;
+const src = f => (f.id>>>8)&255;
+const dest = f => f.id&255;
+const addressed = (c,f,type) => f.ext && typeOf(f)===type && src(f)===c.m && dest(f)===c.h;
+const uidMatch = (c,f) => isExt(c)? f.ext && typeOf(f)===0 && dest(f)===254 && src(f)===c.m : !f.ext && f.id===c.m;
+const statusMatch = (c,f) => isExt(c)?addressed(c,f,2):!f.ext && f.id===c.h && f.data[0]===c.m;
+const quant = (x,range,max) => Math.floor((x+range)*max/(2*range));
+const phys = (x,range,max) => (2*x/max-1)*range;
+function torqueFrame(c,torque){
+  if (!Number.isFinite(torque)||Math.abs(torque)>6) throw Error('力矩范围为 −6 至 +6 N·m');
+  if(isExt(c)) return eframe(c,1,[0x7f,0xff,0x7f,0xff,0,0,0,0],quant(torque,6,65535));
+  const t=quant(torque,6,4095);
+  return frame(false,c.m,[0x7f,0xff,0x7f,0xf0,0,0,t>>>8,t&255]);
+}
+const params=[
+ [0x7019,'mechPos · 机械角度','f32','rad'],[0x701b,'mechVel · 角速度','f32','rad/s'],
+ [0x701a,'iqf · 滤波电流','f32','A'],[0x701c,'VBUS · 母线电压','f32','V'],
+ [0x7005,'run_mode · 运行模式','u8',''],[0x7006,'iq_ref · 电流指令','f32','A'],
+ [0x700a,'spd_ref · 转速指令','f32','rad/s'],[0x700b,'limit_torque · 转矩限制','f32','N·m'],
+ [0x7017,'limit_spd · 速度限制','f32','rad/s'],[0x7018,'limit_cur · 电流限制','f32','A'],
+ [0x701e,'loc_kp · 位置比例增益','f32',''],[0x7026,'EPScan_time · 上报间隔设置','u16',''],
+ [0x7028,'canTimeout · 通信超时','u32',''],[0x7029,'zero_sta · 零点范围','u8','']
+];
+function paramFrame(c,index,value){
+  const data=new Uint8Array(8);view(data).setUint16(0,index,true);
+  if(value!==undefined) data[4]=value; // Only u8 writes used here.
+  return isExt(c)?eframe(c,value===undefined?17:18,data):frame(false,(value===undefined?0x300:0x400)+c.m,data);
+}
+function paramValue(f,format){
+  const d=view(f.data);
+  return {u8:()=>d.getUint8(4),u16:()=>d.getUint16(4,true),u32:()=>d.getUint32(4,true),f32:()=>d.getFloat32(4,true)}[format]();
+}
+// kit-miao/usb-2-can: AcTool/can.cs SendToCan and CRC_8.
+function dmEncode(f){
+  if(!Number.isInteger(f.id)||f.id<0||f.id>(f.ext?0x1fffffff:0x7ff)||f.data.length>8)throw Error('无效的经典 CAN 帧');
+  const out=new Uint8Array(30),dv=view(out);
+  out.set([0x55,0xaa,30,1]);dv.setUint32(4,1,true);dv.setUint32(8,10,true);
+  out[12]=Number(f.ext);dv.setUint32(13,f.id,true);out[18]=f.data.length;out.set(f.data,21);
+  let crc=0;
+  // The vendor includes the still-zero CRC slot when computing the checksum.
+  for(const b of out){crc^=b;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0x8c:0)}
+  out[29]=crc;return out;
+}
+function dmParser(onFrame,onReport){
+  let tail=new Uint8Array();
+  return chunk=>{
+    const all=new Uint8Array(tail.length+chunk.length);all.set(tail);all.set(chunk,tail.length);
+    let i=0;
+    while(i<all.length){
+      if(all[i]!==0xaa){i++;continue}
+      if(all.length-i<16)break;
+      if(all[i+15]!==0x55){i++;continue}
+      const cmd=all[i+1],flags=all[i+2],dlc=flags&0x3f,ext=!!(flags&0x40);
+      const id=view(all).getUint32(i+3,true);
+      if(cmd===0x11){
+        if(dlc>8||id>(ext?0x1fffffff:0x7ff)){i++;continue}
+        if(!(flags&0x80))onFrame({ext,id,data:all.slice(i+7,i+7+dlc)});
+      }else if([0,1,2,3,0x12,0x13,0xee].includes(cmd)){
+        onReport(cmd,flags,id,all.slice(i+7,i+7+Math.min(dlc,8)));
+      }else{i++;continue}
+      i+=16;
+    }
+    tail=all.slice(i);
+  };
+}
+
+// Serial session. One request in flight; STOP invalidates the owning operation.
+const S={port:null,reader:null,writer:null,pump:null,pending:null,busy:'',epoch:0,
+  verified:null,change:null,moving:null,closing:false,scanCancel:false};
+const logLines=[];
+const rxCounts={bytes:0,ext:0,std:0};
+function rxSummary(start){
+  return '本次串口接收 '+(rxCounts.bytes-start.bytes)+' 字节，完整 EXT '+(rxCounts.ext-start.ext)+' 帧、STD '+(rxCounts.std-start.std)+' 帧';
+}
+function log(s){
+  const now=new Date();
+  logLines.push(now.toLocaleTimeString('zh-CN',{hour12:false})+'.'+String(now.getMilliseconds()).padStart(3,'0')+'  '+s);
+  if(logLines.length>350)logLines.shift();
+  $('log').textContent=logLines.join('\n');$('log').scrollTop=$('log').scrollHeight;
+}
+function note(s,error=false){$('notice').textContent=s;$('notice').classList.toggle('error',error);log(s)}
+function logFrame(dir,f){log(dir+'  '+(f.ext?'EXT ':'STD ')+hex(f.id,f.ext?8:3)+'  ['+f.data.length+']  '+bytes(f.data))}
+function inputId(id,max=255){
+  const s=$(id).value.trim();
+  if(!/^(?:0x[0-9a-f]+|\d+)$/i.test(s)||Number(s)>max)throw Error('地址超出范围 0–'+max+'，请输入十进制或 0x 十六进制。');
+  return Number(s);
+}
+const context=()=>({p:$('proto').value,m:inputId('motor',127),h:inputId('master')});
+const key=c=>[c.p,c.m,c.h].join('/');
+const other=c=>isExt(c)?'mit':'ext';
+const pname=p=>p==='ext'?'私有':'MIT';
+function forget(){
+  S.verified=null;$('value').textContent='—';$('stamp').textContent='等待状态反馈';
+  document.querySelectorAll('#telemetry span').forEach(el=>el.textContent='—');
+}
+function render(){
+  const online=!!S.writer&&!S.closing,busy=!!S.busy,locked=busy||!!S.change;
+  let verified=false;try{verified=S.verified===key(context())}catch{}
+  $('link').textContent=online?'COM 已连接':'串口未连接';$('link').classList.toggle('on',online);
+  $('baud').disabled=online||busy;$('connect').disabled=online||busy||S.closing;
+  $('disconnect').disabled=!online||busy;$('disconnect').title=busy?'可先停止当前操作':'';
+  for(const id of ['proto','master','motor','nextId','nextMid','param','torque','duration'])$(id).disabled=locked;
+  for(const id of ['identify','scan','setBus'])$(id).disabled=!online||locked;
+  for(const id of ['changeId','changeMid','zero','switchProto','readParam','pulse'])$(id).disabled=!online||locked||!verified;
+  $('mitDiag').disabled=$('readParam').disabled||$('proto').value!=='mit';
+  $('stop').disabled=!online||S.busy==='stop';$('verify').hidden=!S.change;$('verify').disabled=!online||busy;
+  $('cancelScan').hidden=S.busy!=='scan';
+  $('switchProto').textContent='切至 '+($('proto').value==='ext'?'MIT':'私有')+' 协议';
+  $('paramHint').textContent=$('proto').value==='mit'?'MIT 参数读取需要固件 1.0.5.0.4 或支持指令 14 的后续版本。':'类型 17 单参数读取 · 小端序。';
+}
+function rejectPending(err){if(S.pending)S.pending.finish(err)}
+function receive(f){
+  rxCounts[f.ext?'ext':'std']++;
+  logFrame('RX',f);
+  if(S.pending?.match(f))S.pending.finish(null,f);
+}
+function moduleReport(cmd,flags,id,data){
+  if(cmd===0)return;
+  if(cmd===0x12){
+    const f=S.pending?.tx;
+    if(f && id===f.id && flags===(f.data.length|(f.ext?0x40:0)) && data.every((b,i)=>b===f.data[i]))S.pending.txConfirmed=true;
+    log('模块确认发送 · CAN ID 0x'+hex(id)+' · '+bytes(data));return;
+  }
+  const messages={1:'CAN 接收失败',2:'CAN 发送失败',3:'CAN 波特率设置失败',19:'CAN 波特率设置成功',238:'CAN 通信错误 0x'+hex(flags)};
+  log('达妙模块 · '+messages[cmd]);
+  if((cmd===3||cmd===0x13)&&S.busy==='setBus')S.pending?.finish(cmd===3?Error(messages[3]):null);
+}
+function check(token){if(token!==S.epoch||!S.writer)throw Error('操作已中止')}
+function request(token,f,match,timeout=550,replyLengths=[8]){
+  const packet=dmEncode(f);
+  logFrame('TX',f);
+  return exchange(token,packet,r=>replyLengths.includes(r.data.length)&&match(r),timeout,f);
+}
+function exchange(token,packet,match,timeout,tx){
+  check(token);
+  if(S.pending)throw Error('请求尚未完成');
+  return new Promise((resolve,reject)=>{
+    const pending={match,tx,txConfirmed:false,finish:(err,reply)=>{
+      if(S.pending!==pending)return;
+      clearTimeout(timer);S.pending=null;err?reject(err):resolve(reply);
+    }};
+    const timer=setTimeout(()=>{
+      const err=new Error('等待回包超时');
+      if(tx){
+        err.txConfirmed=pending.txConfirmed;
+        log('超时 '+timeout+' ms · '+(pending.txConfirmed?'模块已确认本帧发送，未收到匹配的电机反馈':'未见本帧模块发送确认或匹配的电机反馈')+' · TX '+bytes(tx.data));
+      }
+      pending.finish(err);
+    },timeout);
+    S.pending=pending;if($('raw').checked)log('USB TX  '+bytes(packet));
+    S.writer.write(packet).catch(err=>pending.finish(err));
+  });
+}
+async function run(name,fn){
+  if(S.busy)return;
+  const token=++S.epoch;S.busy=name;render();
+  try{await fn(token)}catch(err){if(token===S.epoch)note(err.message,true)}
+  finally{if(token===S.epoch){S.busy='';render()}}
+}
+async function disconnect(reason){
+  if(S.closing)return;
+  S.closing=true;S.epoch++;S.busy='';rejectPending(Error('串口断开'));forget();
+  const {reader,writer,port,pump}=S;S.reader=S.writer=S.port=S.pump=null;
+  S.change=null;S.moving=null;render();
+  $('found').replaceChildren();$('found').hidden=true;
+  try{
+    if(reader)await reader.cancel().catch(()=>{});
+    if(pump)await pump;
+    if(writer)writer.releaseLock();
+    if(port)await port.close();
+  }catch(err){reason+=' · '+err.message}
+  finally{S.closing=false;render();note(reason)}
+}
+async function connect(){
+  if(!navigator.serial || !isSecureContext)throw Error('当前环境无法使用 Web Serial。请用桌面 Chrome 或 Edge 打开本地 HTML；受策略限制时可用 localhost。');
+  const baudRate=Number($('baud').value);
+  if(!Number.isInteger(baudRate)||baudRate<1||baudRate>4000000)throw Error('请输入有效的串口波特率');
+  const port=await navigator.serial.requestPort();
+  await port.open({baudRate,dataBits:8,parity:'none',stopBits:1,flowControl:'none'});
+  S.port=port;
+  try{S.writer=port.writable.getWriter();S.reader=port.readable.getReader()}catch(err){await disconnect(err.message);return}
+  const reader=S.reader,parse=dmParser(receive,moduleReport);
+  S.pump=(async()=>{
+    let reason='串口数据流结束';
+    try{while(true){
+      const {value,done}=await reader.read();if(done)break;
+      if(value){rxCounts.bytes+=value.length;if($('raw').checked)log('USB RX  '+bytes(value));parse(value)}
+    }}
+    catch(err){reason='串口读取失败 · '+err.message}
+    finally{reader.releaseLock();if(S.reader===reader)queueMicrotask(()=>disconnect(reason+'。请检查电机实际状态。'))}
+  })();
+  note('串口已打开。请先查询当前 ID，或扫描总线。');
+}
+function status(c,f){
+  const d=f.data,v=view(d);
+  const values=isExt(c)?[phys(v.getUint16(0),12.57,65535),phys(v.getUint16(2),50,65535),phys(v.getUint16(4),6,65535),v.getUint16(6)/10]:
+    [phys(v.getUint16(1),12.57,65535),phys((d[3]<<4)|(d[4]>>>4),50,4095),phys(((d[4]&15)<<8)|d[5],6,4095),(((d[6]&15)<<8)|d[7])/10];
+  const mode=isExt(c)?(f.id>>>22)&3:d[6]>>>6;
+  const fault=isExt(c)?(f.id>>>16)&63:(d[6]>>>5)&1;
+  document.querySelectorAll('#telemetry span').forEach((el,i)=>el.textContent=values[i].toFixed(i===3?1:3));
+  $('stamp').textContent=new Date().toLocaleTimeString()+' · '+(['复位','标定','运行','未知'][mode])+' · 故障位 0x'+hex(fault);
+  return {mode,fault,angle:values[0]};
+}
+async function stateRequest(t,c,f){
+  const reply=await request(t,f,r=>statusMatch(c,r));return status(c,reply);
+}
+async function probe(t,c,timeout=550,discoverHost=false){
+  let unexpectedHeader;
+  function matches(r){
+    if(isExt(c))return uidMatch(c,r);
+    if(r.data[0]!==c.m)return false;
+    if(r.ext && r.data.length===5)unexpectedHeader='EXT '+hex(r.id,8);
+    return !r.ext && (discoverHost?r.id<=255:r.id===c.h);
+  }
+  let r;
+  try{r=await request(t,queryFrame(c),matches,timeout,isExt(c)?[8]:[5,8])}
+  catch(err){
+    if(unexpectedHeader && err.message==='等待回包超时'){
+      err.headerHint='查询 0x'+hex(c.m)+' 时收到相同电机字节的 5 字节帧，地址为 '+unexpectedHeader+'；MIT 查询需要 STD 反馈，无法从此帧确认 MID。';
+      log(err.headerHint);
+    }
+    throw err;
+  }
+  return {h:isExt(c)?c.h:r.id,uid:isExt(c)?bytes(r.data):null};
+}
+function verified(c,info){
+  $('motor').value='0x'+hex(c.m);$('master').value='0x'+hex(info.h);
+  S.verified=key({...c,h:info.h});
+}
+async function identify(t){
+  const c=context(),start={...rxCounts};forget();let info;
+  try{info=await probe(t,c,550,true)}catch(err){
+    if(err.message==='等待回包超时')throw Error((err.headerHint||err.message)+' · '+rxSummary(start));
+    throw err;
+  }
+  verified(c,info);
+  note('已识别电机 0x'+hex(c.m)+(info.uid?' · UID '+info.uid:' · 反馈 MID 0x'+hex(info.h)));
+}
+async function scan(t){
+  const c=context(),list=[],start={...rxCounts};S.scanCancel=false;forget();$('found').replaceChildren();$('found').hidden=false;
+  for(let m=0;m<=127&&!S.scanCancel;m++){
+    const target={...c,m};$('notice').textContent='扫描 '+pname(c.p)+' ID 0x'+hex(m)+' / 0x7F';
+    try{
+      const info=await probe(t,target,100,true);list.push({target,info});
+      const b=document.createElement('button');b.textContent='选择 0x'+hex(m);
+      b.onclick=()=>{if(S.busy||S.change||!S.writer)return;forget();verified(target,info);render();note('已选电机 0x'+hex(m))};$('found').append(b);
+    }catch(err){check(t);if(err.message!=='等待回包超时')throw err}
+  }
+  if(list.length===1)verified(list[0].target,list[0].info);
+  note((S.scanCancel?'扫描已停止':'扫描完成')+' · 发现 '+list.length+' 个电机'+(list.length>1?'，请选择目标。':'。')+(list.length?'':rxSummary(start)));
+}
+async function readRegister(t,c,index,format){
+  const r=await request(t,paramFrame(c,index),f=>(isExt(c)?addressed(c,f,17):!f.ext&&f.id===(0x300+c.m))&&view(f.data).getUint16(0,true)===index);
+  if(isExt(c)&&((r.id>>>16)&255))throw Error('驱动器报告参数读取失败 · 0x'+hex(index,4));
+  const value=paramValue(r,format);if(!Number.isFinite(value))throw Error('驱动器返回非有限数值');return value;
+}
+async function mitDiagnostics(t,c){
+  const lines=[];
+  async function read(label,fn){
+    check(t);
+    try{lines.push(label+' '+await fn())}
+    catch(err){check(t);lines.push(label+' 读取失败（'+err.message+'）')}
+    log(lines.at(-1));
+  }
+  await read('故障字节 D1–D4',async()=>{
+    const r=await request(t,queryFrame(c),r=>statusMatch(c,r),550,[5,8]);
+    return bytes(r.data.slice(1,5));
+  });
+  await read('run_mode',()=>readRegister(t,c,0x7005,'u8'));
+  await read('VBUS',async()=>(await readRegister(t,c,0x701c,'f32')).toFixed(2)+' V');
+  await read('canTimeout',async()=>{
+    const n=await readRegister(t,c,0x7028,'u32');
+    return n+(n?'（'+n/20+' ms）':'（关闭）');
+  });
+  check(t);note('MIT 只读诊断 · '+lines.join(' · '));
+}
+async function stopped(t,c){
+  const f=await request(t,stopFrame(c),r=>statusMatch(c,r)&&(isExt(c)?((r.id>>>22)&3):r.data[6]>>>6)===0);
+  status(c,f);
+}
+async function modeZero(t,c){
+  const cmd=isExt(c)?paramFrame(c,0x7005,0):mcmd(c,0xfc,0);
+  let s;
+  try{s=await stateRequest(t,c,cmd)}catch(err){
+    if(isExt(c)||err.txConfirmed!==false)throw err;
+    log('设置 MIT 运控模式未见发送确认 · 在失能状态重发一次');
+    check(t);
+    try{s=await stateRequest(t,c,cmd)}catch(retryError){
+      throw Error('设置 MIT 运控模式重试失败 · '+retryError.message);
+    }
+  }
+  if(s.fault||s.mode!==0)throw Error('模式设置后驱动器未处于无故障复位状态');
+  if(isExt(c)&&await readRegister(t,c,0x7005,'u8')!==0)throw Error('运控模式回读不符');
+}
+async function changeId(t,c){
+  const n=inputId('nextId',127);if(n===c.m)throw Error('新旧电机 ID 相同');
+  if(!confirm('将电机 0x'+hex(c.m)+' 的 ID 改为 0x'+hex(n)+'？请确认总线上仅连接目标电机。'))return;
+  const before=await probe(t,c);await stopped(t,c);
+  const target={...c,m:n};forget();
+  const ack=await request(t,idFrame(c,n),r=>uidMatch(target,r)||uidMatch(c,r));
+  const info=await probe(t,target);
+  if(isExt(c)&&(info.uid!==before.uid||bytes(ack.data)!==before.uid))throw Error('UID 校验不符，请重新扫描');
+  verified(target,info);note('新电机 ID 0x'+hex(n)+' 已回读确认。');
+}
+async function changeMid(t,c){
+  const h=inputId('nextMid',isExt(c)?127:255);
+  if(!confirm('将目标电机的反馈 MID 写为 0x'+hex(h)+'？'))return;
+  await stopped(t,c);
+  if(isExt(c))await readRegister(t,c,0x200b,'u8');
+  forget();const next={...c,h};
+  if(isExt(c)){
+    await request(t,paramFrame(c,0x200b,h),r=>statusMatch(c,r)||statusMatch(next,r));
+    if(await readRegister(t,next,0x200b,'u8')!==h)throw Error('CAN_MASTER 回读不符');
+  }else await request(t,mcmd(c,1,h),r=>uidMatch(c,r));
+  const info=await probe(t,next);verified(next,info);
+  note('设备 MID 0x'+hex(h)+' 已回读。掉电保持情况请在重上电后复核。');
+}
+async function setZero(t,c){
+  if(!confirm('确认当前轴位置为新机械零点？将先失能并设置运控模式。'))return;
+  await stopped(t,c);await modeZero(t,c);
+  const s=await stateRequest(t,c,zeroFrame(c));
+  if(s.fault)throw Error('置零回包带故障，请检查电机');
+  note('收到置零反馈 · 角度 '+s.angle.toFixed(4)+' rad，请核对轴位置。');
+}
+async function switchProtocol(t,c){
+  if(!confirm('将电机协议改为 '+pname(other(c))+'？收到应答后需要给电机重新上电。'))return;
+  await stopped(t,c);forget();
+  await request(t,switchFrame(c),r=>uidMatch(c,r));S.change={...c,p:other(c)};
+  note('已收到协议写入应答。给电机断电重上电，然后验证新协议。');
+}
+async function verifyChange(t){
+  const c=S.change,info=await probe(t,c,650,true);$('proto').value=c.p;
+  verified(c,info);S.change=null;note('重上电后的 '+pname(c.p)+' 回包已确认。');
+}
+async function halt(reason){
+  if(!S.writer||S.busy==='stop')return;
+  let c;try{c=S.moving||context()}catch(err){note(err.message,true);return}
+  ++S.epoch;rejectPending(Error('操作已中止'));S.busy='';S.moving=null;
+  await run('stop',async t=>{
+    try{await stopped(t,c);note(reason+' · 已收到复位反馈。')}
+    catch(err){forget();throw Error('已尝试失能，未确认停机 · '+err.message+'。请检查电机与供电。')}
+  });
+}
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function pulse(t,c){
+  const torque=$('torque').valueAsNumber,ms=$('duration').valueAsNumber;
+  const target=torqueFrame(c,torque);
+  if(!Number.isInteger(ms)||ms<50||ms>1000)throw Error('持续时间须为 50–1000 ms 的整数');
+  if(!confirm('对电机 0x'+hex(c.m)+' 施加 '+torque+' N·m，持续 '+ms+' ms？'))return;
+  S.moving=c;let deadlineTimer,problem;
+  try{
+    await stopped(t,c);await modeZero(t,c);
+    let enabled=await stateRequest(t,c,enableFrame(c));
+    if(!isExt(c)&&enabled.mode===0&&!enabled.fault){
+      log('使能首帧报告复位，50 ms 后用零力矩、零增益运控帧复核一次');
+      await delay(50);check(t);
+      enabled=await stateRequest(t,c,torqueFrame(c,0));
+    }
+    if(enabled.mode!==2||enabled.fault)throw Error('未确认进入运行态 · 模式 '+enabled.mode+'，故障位 0x'+hex(enabled.fault));
+    const deadline=performance.now()+ms;
+    deadlineTimer=setTimeout(()=>{if(t===S.epoch)void halt('力矩时段结束')},ms);
+    while(performance.now()<deadline){
+      check(t);
+      const s=await stateRequest(t,c,target);
+      if(s.mode!==2||s.fault)throw Error('驱动器状态异常');
+      await delay(Math.min(50,Math.max(0,deadline-performance.now())));
+    }
+  }catch(err){problem=err.message}
+  finally{
+    clearTimeout(deadlineTimer);
+    if(t===S.epoch)await halt(problem?'力矩测试中止 · '+problem:'力矩时段结束');
+  }
+}
+function selfTest(){
+  const c={p:'ext',m:1,h:253},m={...c,p:'mit'};let count=0;
+  function eq(actual,expected,label){if(actual!==expected)throw Error(label+' · '+actual+' ≠ '+expected);count++}
+  eq(bytes(dmEncode(frame(false,0,[0x12,0x23,0x34,0x45,0x56,0x67,0x78,0x89]))),'55 AA 1E 01 01 00 00 00 0A 00 00 00 00 00 00 00 00 00 08 00 00 12 23 34 45 56 67 78 89 88','达妙帧格式表发送样例');
+  eq(bytes(dmEncode(paramFrame(c,0x7005,1))),'55 AA 1E 01 01 00 00 00 0A 00 00 00 01 01 FD 00 12 00 08 00 00 05 70 00 00 01 00 00 00 53','私有扩展帧');
+  eq(bytes(dmEncode(queryFrame(m))),'55 AA 1E 01 01 00 00 00 0A 00 00 00 00 01 00 00 00 00 08 00 00 FF FF FF FF FF FF 00 FB A8','MIT 只读查询');
+  eq(idFrame(c,3).id,0x0703fd01,'私有改 ID');eq(bytes(idFrame(m,3).data),'FF FF FF FF FF FF 03 FA','MIT 改 ID');
+  eq(bytes(zeroFrame(m).data),'FF FF FF FF FF FF FF FE','MIT 零点');
+  eq(bytes(switchFrame(c).data),'01 02 03 04 05 06 02 00','私有切协议');
+  eq(bytes(switchFrame(m).data),'FF FF FF FF FF FF 00 FD','MIT 切协议');
+  eq(torqueFrame(c,6).id,0x01ffff01,'私有正量程');eq(torqueFrame(c,-6).id,0x01000001,'私有负量程');
+  eq(bytes(torqueFrame(m,0).data),'7F FF 7F F0 00 00 07 FF','MIT 零力矩');
+  eq(bytes(torqueFrame(m,6).data),'7F FF 7F F0 00 00 0F FF','MIT 正量程');
+  eq(paramFrame(m,0x7019).id,0x301,'MIT 寄存器地址');
+  const sample=frame(true,0x11007ffd,[0x1e,0x70,0,0,0,0,0xf0,0x41]);eq(paramValue(sample,'f32'),30,'手册浮点回读');
+  const got=[],reports=[],parse=dmParser(f=>got.push(f),cmd=>reports.push(cmd));
+  const a=Uint8Array.of(0xaa,0x11,0x48,0xfe,0x7f,0,0,0x79,0x88,0x38,0,0x14,0x73,0xb7,0x19,0x55);
+  const b=Uint8Array.of(0xaa,0x11,5,11,0,0,0,1,0,0,0,0,0,0,0,0x55);
+  const tx=b.slice();tx[1]=0x12;
+  const remote=b.slice();remote[2]|=0x80;
+  const bad=a.slice();bad[bad.length-1]=0;
+  parse(Uint8Array.of(99));parse(Uint8Array.from([...bad,...a.slice(0,4)]));parse(Uint8Array.from([...a.slice(4),...tx,...remote,...b]));
+  eq(got.length,2,'坏尾恢复、拆包、粘包、远程帧过滤');eq(got[0].ext,true,'扩展标志');eq(got[0].id,0x7ffe,'扩展帧 ID');
+  eq(got[1].ext,false,'标准标志');eq(got[1].id,11,'反馈 MID');eq(bytes(got[1].data),'01 00 00 00 00','真实 DLC');
+  eq(reports.join(','),'18','发送确认单独处理');
+  return count;
+}
+for(const [i,[index,name]] of params.entries())$('param').add(new Option('0x'+hex(index,4)+'  '+name,i));
+function invalidate(){forget();$('found').replaceChildren();$('found').hidden=true;render()}
+for(const id of ['motor','master','proto'])$(id).addEventListener('input',invalidate);
+$('param').onchange=()=>$('value').textContent='—';
+$('connect').onclick=()=>run('connect',connect);
+$('disconnect').onclick=()=>disconnect('串口已断开。');
+$('setBus').onclick=()=>run('setBus',async t=>{
+  forget();$('found').replaceChildren();
+  await exchange(t,Uint8Array.of(0x55,5,0,0xaa,0x55),()=>false,1000);
+  note('达妙模块已确认 CAN 速率 1 Mbps。请查询当前 ID。');
+});
+$('identify').onclick=()=>run('identify',identify);$('scan').onclick=()=>run('scan',scan);
+$('cancelScan').onclick=()=>{S.scanCancel=true};
+for(const [id,fn] of Object.entries({changeId,changeMid,zero:setZero,switchProto:switchProtocol,pulse,mitDiag:mitDiagnostics,
+  readParam:async(t,c)=>{
+    const [index,,format,unit]=params[Number($('param').value)];$('value').textContent='—';
+    const value=await readRegister(t,c,index,format);$('value').textContent=Number(value.toPrecision(8))+' '+unit;
+    note('已读取 0x'+hex(index,4)+'。');
+  }}))$(id).onclick=()=>run(id,async t=>{
+    const c=context();if(S.verified!==key(c))throw Error('请先查询当前 ID');
+    $('found').replaceChildren();await fn(t,c);
+  });
+$('verify').onclick=()=>run('verify',verifyChange);
+$('stop').onclick=()=>halt('操作员停止');
+$('test').onclick=()=>{try{note('离线自检通过 · '+selfTest()+' 项断言。')}catch(err){note('离线自检失败 · '+err.message,true)}};
+$('clear').onclick=()=>{logLines.length=0;$('log').textContent=''};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.moving)void halt('页面进入后台')});
+window.addEventListener('pagehide',()=>{if(S.moving)void halt('离开页面')});
+if(navigator.serial)navigator.serial.addEventListener('disconnect',e=>{if(e.target===S.port)void disconnect('适配器已拔出，请检查电机实际状态。')});
+render();
+</script></html>

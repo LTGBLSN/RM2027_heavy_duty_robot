@@ -1,0 +1,14 @@
+//
+// Created by 21481 on 2026/12/21.
+//
+
+#ifndef DM_H723_LIB_STATE_COMPUTE_TASK_H
+#define DM_H723_LIB_STATE_COMPUTE_TASK_H
+
+#define NO_HEAD 0
+#define HAVE_HEAD 1
+
+
+
+
+#endif //DM_H723_LIB_STATE_COMPUTE_TASK_H

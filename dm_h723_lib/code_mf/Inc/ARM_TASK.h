@@ -1,0 +1,91 @@
+//
+// Created by 21481 on 2026/12/21.
+//
+
+#ifndef DM_H723_LIB_ARM_TASK_H
+#define DM_H723_LIB_ARM_TASK_H
+#include "pid.h"
+
+
+// Speed PID
+#define ARM_LZEL05_SPEED_PID_OUT_MAX   6.0f
+#define ARM_LZEL05_SPEED_PID_KI_MAX    5.0f
+
+
+#define ARM_LZEL05_ID3_SPEED_PID_KP   0.5f
+#define ARM_LZEL05_ID3_SPEED_PID_KI   0.0f
+#define ARM_LZEL05_ID3_SPEED_PID_KD   0.0f
+
+#define ARM_LZEL05_ID4_SPEED_PID_KP   0.8f
+#define ARM_LZEL05_ID4_SPEED_PID_KI   0.0f
+#define ARM_LZEL05_ID4_SPEED_PID_KD   0.0f
+
+#define ARM_LZEL05_ID5_SPEED_PID_KP   1.0f
+#define ARM_LZEL05_ID5_SPEED_PID_KI   0.01f
+#define ARM_LZEL05_ID5_SPEED_PID_KD   0.0f
+
+
+// Angle PID
+
+#define ARM_LZEL05_ANGLE_PID_OUT_MAX   5.0f
+#define ARM_LZEL05_ANGLE_PID_KI_MAX    0.0f
+
+
+#define ARM_LZEL05_ID3_ANGLE_PID_KP   1.0f
+#define ARM_LZEL05_ID3_ANGLE_PID_KI   0.0f
+#define ARM_LZEL05_ID3_ANGLE_PID_KD   0.0f
+
+#define ARM_LZEL05_ID4_ANGLE_PID_KP   5.0f
+#define ARM_LZEL05_ID4_ANGLE_PID_KI   0.0f
+#define ARM_LZEL05_ID4_ANGLE_PID_KD   0.0f
+
+#define ARM_LZEL05_ID5_ANGLE_PID_KP   10.0f
+#define ARM_LZEL05_ID5_ANGLE_PID_KI   0.0f
+#define ARM_LZEL05_ID5_ANGLE_PID_KD   0.0f
+
+
+#define ARM_VZ_MOTOR_MAX_SPEED 20.0f
+
+#define ARM_MAX_ANGLE   -3.14f
+#define ARM_MID_ANGLE   -1.57f
+#define ARM_MIN_ANGLE   -0.0f
+
+#define CLAW_OPEN_ANGLE  1.81f
+#define CLAW_CLOSE_ANGLE 0.05f
+
+
+
+extern pid_type_def ARM_EL05_03_speed_pid;
+extern pid_type_def ARM_EL05_03_angle_pid;
+extern pid_type_def ARM_EL05_04_speed_pid;
+extern pid_type_def ARM_EL05_04_angle_pid;
+extern pid_type_def ARM_EL05_05_speed_pid;
+extern pid_type_def ARM_EL05_05_angle_pid;
+
+
+void arm_motor_angle_compute();
+void arm_motor_speed_compute();
+void arm_motor_speed_pid_compute();
+
+
+void arm_el05_03_speed_pid_init(void);
+float arm_el05_03_speed_pid_loop(float arm_el05_03_speed_set_loop);
+
+
+void arm_el05_04_speed_pid_init(void);
+float arm_el05_04_speed_pid_loop(float arm_el05_04_speed_set_loop);
+void arm_el05_04_angle_pid_init(void);
+float arm_el05_04_angle_pid_loop(float arm_el05_04_angle_set_loop);
+
+
+void arm_el05_05_speed_pid_init(void);
+float arm_el05_05_speed_pid_loop(float arm_el05_05_speed_set_loop);
+void arm_el05_05_angle_pid_init(void);
+float arm_el05_05_angle_pid_loop(float arm_el05_05_angle_set_loop);
+
+
+
+
+
+
+#endif //DM_H723_LIB_ARM_TASK_H

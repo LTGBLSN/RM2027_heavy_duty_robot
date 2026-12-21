@@ -56,6 +56,8 @@ osThreadId can_sentHandle;
 osThreadId read_keyHandle;
 osThreadId ERROR_DETECTIONHandle;
 osThreadId myTask09Handle;
+osThreadId state_computeHandle;
+osThreadId arm_taskHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -71,6 +73,8 @@ void CAN_SENT_TASK(void const * argument);
 void READ_KEY_TASK(void const * argument);
 void ERROR_DETECTION_TASK(void const * argument);
 void CHASSIS_TASK(void const * argument);
+void STATE_COMPUTE_TASK(void const * argument);
+void ARM_TASK(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -152,6 +156,14 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of myTask09 */
   osThreadDef(myTask09, CHASSIS_TASK, osPriorityIdle, 0, 512);
   myTask09Handle = osThreadCreate(osThread(myTask09), NULL);
+
+  /* definition and creation of state_compute */
+  osThreadDef(state_compute, STATE_COMPUTE_TASK, osPriorityIdle, 0, 256);
+  state_computeHandle = osThreadCreate(osThread(state_compute), NULL);
+
+  /* definition and creation of arm_task */
+  osThreadDef(arm_task, ARM_TASK, osPriorityIdle, 0, 512);
+  arm_taskHandle = osThreadCreate(osThread(arm_task), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -319,6 +331,42 @@ __weak void CHASSIS_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END CHASSIS_TASK */
+}
+
+/* USER CODE BEGIN Header_STATE_COMPUTE_TASK */
+/**
+* @brief Function implementing the state_compute thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_STATE_COMPUTE_TASK */
+__weak void STATE_COMPUTE_TASK(void const * argument)
+{
+  /* USER CODE BEGIN STATE_COMPUTE_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END STATE_COMPUTE_TASK */
+}
+
+/* USER CODE BEGIN Header_ARM_TASK */
+/**
+* @brief Function implementing the arm_task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ARM_TASK */
+__weak void ARM_TASK(void const * argument)
+{
+  /* USER CODE BEGIN ARM_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END ARM_TASK */
 }
 
 /* Private application code --------------------------------------------------*/

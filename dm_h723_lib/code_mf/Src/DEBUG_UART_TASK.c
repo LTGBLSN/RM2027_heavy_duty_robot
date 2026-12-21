@@ -15,7 +15,10 @@ void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%d,%d,%f \r\n",LZEL05_03.state,LZEL05_03.online_state,LZEL05_03.return_angle);
+        usart1_printf("%f,%f,%f \r\n",
+            LZEL05_05.return_angle,
+            LZEL05_04.return_angle,
+            LZEL05_04.give_tor);
         osDelay(1);
     }
 }

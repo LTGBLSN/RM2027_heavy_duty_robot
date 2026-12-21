@@ -15,6 +15,8 @@
 #define DM_STATE_UV        0x09 // Ç·Ñ¹
 #define DM_STATE_OC        0x0A // ¹ýÁ÷
 
+#define LZEL05_STATE_DISABLED  0x00 //Ê§ÄÜ×´Ì¬
+
 
 
 #define DM8009P 0x00

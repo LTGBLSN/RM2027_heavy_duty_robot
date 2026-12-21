@@ -33,6 +33,7 @@
 #include "BMI088driver.h"
 #include "bsp_can.h"
 #include "mit_motor.h"
+#include "STATE_COMPUTE_TASK.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -58,11 +59,27 @@ float INS_quat[4] = {1.0f, 0.0f, 0.0f, 0.0f};
 float INS_angle[3] = {0.0f, 0.0f, 0.0f};
 float INS_degree[3] = {0.0f, 0.0f, 0.0f};
 
-//shoot
-float SHOOT_2006_ID1_GIVEN_SPEED ;
-int16_t SHOOT_2006_ID1_GIVEN_CURRENT ;
-
 int16_t KEY_STATE ;
+
+float gimbal_vx, gimbal_vy;
+
+float chassis_vx, chassis_vy;
+float chassis_vround;
+
+float CHASSIS_3508_ID1_GIVEN_SPEED ;
+float CHASSIS_3508_ID2_GIVEN_SPEED ;
+float CHASSIS_3508_ID3_GIVEN_SPEED ;
+float CHASSIS_3508_ID4_GIVEN_SPEED ;
+
+int16_t CHASSIS_3508_ID1_GIVEN_CURRENT ;
+int16_t CHASSIS_3508_ID2_GIVEN_CURRENT ;
+int16_t CHASSIS_3508_ID3_GIVEN_CURRENT ;
+int16_t CHASSIS_3508_ID4_GIVEN_CURRENT ;
+
+uint8_t head_state = NO_HEAD;
+
+
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
