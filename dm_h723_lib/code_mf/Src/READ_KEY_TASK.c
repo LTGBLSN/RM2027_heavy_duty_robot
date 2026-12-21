@@ -4,6 +4,10 @@
 //
 // Created by PC on 2026/9/2.
 //
+
+#include "main.h"
+#include "stm32h7xx_hal_gpio.h"
+
 void READ_KEY_TASK()
 {
     while(1)

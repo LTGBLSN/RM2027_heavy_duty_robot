@@ -7,7 +7,7 @@
 #include "main.h"
 #include "fdcan.h"
 
-struct mit_motor DM4340_01 ;
+struct mit_motor DM4310_01 ;
 struct mit_motor LZEL05_03 ;
 struct mit_motor LZEL05_04 ;
 struct mit_motor LZEL05_05 ;
@@ -15,12 +15,12 @@ struct mit_motor LZEL05_05 ;
 void mit_motor_init()
 {
 
-    memset(&DM4340_01, 0, sizeof(DM4340_01));//清零
-    DM4340_01.motor_type = DM4340P ;
-    DM4340_01.can_id = 0x01 ;
-    DM4340_01.can_master_id = 0x11 ;
-    DM4340_01.can_channel = CAN_CHANNEL_1 ;
-    DM4340_01.give_tor = 0.0f ;
+    memset(&DM4310_01, 0, sizeof(DM4310_01));//清零
+    DM4310_01.motor_type = DM4310 ;
+    DM4310_01.can_id = 0x01 ;
+    DM4310_01.can_master_id = 0x11 ;
+    DM4310_01.can_channel = CAN_CHANNEL_3 ;
+    DM4310_01.give_tor = 0.0f ;
 
 
     memset(&LZEL05_03, 0, sizeof(LZEL05_03));//清零
@@ -81,7 +81,7 @@ void mit_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id)
   * @retval
   */
 //p:期望位置 v:期望速度 kp: kd: t:前馈扭矩
-void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , float give_tor )
+void MIT_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , float give_tor )
 {
     float f_p = 0.0f ;
     float f_v = 0.0f ;

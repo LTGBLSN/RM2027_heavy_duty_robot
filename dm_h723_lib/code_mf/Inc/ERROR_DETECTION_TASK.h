@@ -1,0 +1,17 @@
+//
+// Created by 21481 on 2026/12/20.
+//
+
+#ifndef DM_H723_LIB_ERROR_DETECTION_TASK_H
+#define DM_H723_LIB_ERROR_DETECTION_TASK_H
+
+
+#define MIT_MOTOR_CHECK_TIME 500
+#define MIT_MOTOR_SAFE 1
+#define MIT_MOTOR_DIE 0
+
+void mit_motor_status();
+
+#endif //DM_H723_LIB_ERROR_DETECTION_TASK_H
+
+

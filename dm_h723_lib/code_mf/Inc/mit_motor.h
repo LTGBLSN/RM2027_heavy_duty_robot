@@ -110,7 +110,7 @@
 #define LZEL05_T_MIN (-6.0f)
 #define LZEL05_T_MAX 6.0f
 
-extern struct mit_motor DM4340_01 ;
+extern struct mit_motor DM4310_01 ;
 extern struct mit_motor LZEL05_03 ;
 extern struct mit_motor LZEL05_04 ;
 extern struct mit_motor LZEL05_05 ;
@@ -143,7 +143,7 @@ struct mit_motor{
 
 void mit_motor_init();
 void mit_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id);
-void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , float give_tor );
+void MIT_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , float give_tor );
 
 static void DMCanTransmit(uint8_t *buf, uint8_t len, uint8_t can_channel, uint8_t motor_id);
 

@@ -33,7 +33,6 @@
 #include "BMI088driver.h"
 #include "bsp_can.h"
 #include "mit_motor.h"
-#include "SHOOT_TASK.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -139,8 +138,6 @@ int main(void)
     mit_motor_init();
 
     BSP_FDCAN_Init();
-
-    shoot_2006_id1_speed_pid_init();
 
 
 

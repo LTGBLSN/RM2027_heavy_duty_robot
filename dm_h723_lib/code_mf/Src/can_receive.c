@@ -56,11 +56,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     break;
                 }
 
-                case 0x11:
-                {
-                    mit_motors_parse(&DM4340_01, rx_data ,DM4340P);
-                    break;
-                }
+
 
 
 
@@ -87,17 +83,20 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                 }
                 case 0x13:
                 {
-                    mit_motors_parse(&LZEL05_03, rx_data ,LZEL05);
+                    mit_motors_parse(&LZEL05_03, rx_data ,LZEL05_03.motor_type);
+                    LZEL05_03.last_online_time = HAL_GetTick() ;
                     break;
                 }
                 case 0x14:
                 {
-                    mit_motors_parse(&LZEL05_04, rx_data ,LZEL05);
+                    mit_motors_parse(&LZEL05_04, rx_data ,LZEL05_04.motor_type);
+                    LZEL05_04.last_online_time = HAL_GetTick() ;
                     break;
                 }
                 case 0x15:
                 {
-                    mit_motors_parse(&LZEL05_05, rx_data ,LZEL05);
+                    mit_motors_parse(&LZEL05_05, rx_data ,LZEL05_05.motor_type);
+                    LZEL05_05.last_online_time = HAL_GetTick() ;
                     break;
                 }
 
@@ -107,6 +106,8 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     break;
             }
         }
+
+
         else if (hfdcan->Instance == FDCAN3)
         {
             // FDCAN3 逻辑
@@ -124,6 +125,15 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     get_motor_measure(&motor_can3_data[i], rx_data);
                     break;
                 }
+
+                case 0x11:
+                {
+                    mit_motors_parse(&DM4310_01, rx_data ,DM4310_01.motor_type);
+                    DM4310_01.last_online_time = HAL_GetTick() ;
+                    break;
+                }
+
+
                 default:
                     break;
             }
@@ -301,7 +311,7 @@ void mit_motors_parse(struct mit_motor *motor_ptr, const uint8_t rx_DM_data[8] ,
             int t_int;
 
             // 1. 解析原始数据
-            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            motor_ptr->state = rx_DM_data[6] >> 6;
             p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
             v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
             t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
@@ -310,8 +320,7 @@ void mit_motors_parse(struct mit_motor *motor_ptr, const uint8_t rx_DM_data[8] ,
             motor_ptr->return_angle = uint_to_float(p_int, LZEL05_P_MIN, LZEL05_P_MAX, 16);
             motor_ptr->return_speed = uint_to_float(v_int, LZEL05_V_MIN, LZEL05_V_MAX, 12);
             motor_ptr->return_tor   = uint_to_float(t_int, LZEL05_T_MIN, LZEL05_T_MAX, 12);
-            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
-            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+            motor_ptr->Tcoil = (((rx_DM_data[6] & 0x0Fu) << 8) | rx_DM_data[7]) * 0.1f;
 
             // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
 

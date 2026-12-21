@@ -53,10 +53,9 @@ osThreadId ledHandle;
 osThreadId get_rcHandle;
 osThreadId imu_dataHandle;
 osThreadId can_sentHandle;
-osThreadId shoot_taskHandle;
-osThreadId stop_checkHandle;
-osThreadId rs485Handle;
 osThreadId read_keyHandle;
+osThreadId ERROR_DETECTIONHandle;
+osThreadId myTask09Handle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -69,10 +68,9 @@ void LED_TASK(void const * argument);
 void GET_RC_TASK(void const * argument);
 void IMU_DATA_GET(void const * argument);
 void CAN_SENT_TASK(void const * argument);
-void SHOOT_TASK(void const * argument);
-void SHOOOT_STOP_CHECK(void const * argument);
-void RS485_SENT_TASK(void const * argument);
 void READ_KEY_TASK(void const * argument);
+void ERROR_DETECTION_TASK(void const * argument);
+void CHASSIS_TASK(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -143,21 +141,17 @@ void MX_FREERTOS_Init(void) {
   osThreadDef(can_sent, CAN_SENT_TASK, osPriorityIdle, 0, 256);
   can_sentHandle = osThreadCreate(osThread(can_sent), NULL);
 
-  /* definition and creation of shoot_task */
-  osThreadDef(shoot_task, SHOOT_TASK, osPriorityIdle, 0, 128);
-  shoot_taskHandle = osThreadCreate(osThread(shoot_task), NULL);
-
-  /* definition and creation of stop_check */
-  osThreadDef(stop_check, SHOOOT_STOP_CHECK, osPriorityIdle, 0, 128);
-  stop_checkHandle = osThreadCreate(osThread(stop_check), NULL);
-
-  /* definition and creation of rs485 */
-  osThreadDef(rs485, RS485_SENT_TASK, osPriorityIdle, 0, 256);
-  rs485Handle = osThreadCreate(osThread(rs485), NULL);
-
   /* definition and creation of read_key */
   osThreadDef(read_key, READ_KEY_TASK, osPriorityIdle, 0, 128);
   read_keyHandle = osThreadCreate(osThread(read_key), NULL);
+
+  /* definition and creation of ERROR_DETECTION */
+  osThreadDef(ERROR_DETECTION, ERROR_DETECTION_TASK, osPriorityIdle, 0, 256);
+  ERROR_DETECTIONHandle = osThreadCreate(osThread(ERROR_DETECTION), NULL);
+
+  /* definition and creation of myTask09 */
+  osThreadDef(myTask09, CHASSIS_TASK, osPriorityIdle, 0, 512);
+  myTask09Handle = osThreadCreate(osThread(myTask09), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -273,60 +267,6 @@ __weak void CAN_SENT_TASK(void const * argument)
   /* USER CODE END CAN_SENT_TASK */
 }
 
-/* USER CODE BEGIN Header_SHOOT_TASK */
-/**
-* @brief Function implementing the shoot_task thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_SHOOT_TASK */
-__weak void SHOOT_TASK(void const * argument)
-{
-  /* USER CODE BEGIN SHOOT_TASK */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END SHOOT_TASK */
-}
-
-/* USER CODE BEGIN Header_SHOOOT_STOP_CHECK */
-/**
-* @brief Function implementing the stop_check thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_SHOOOT_STOP_CHECK */
-__weak void SHOOOT_STOP_CHECK(void const * argument)
-{
-  /* USER CODE BEGIN SHOOOT_STOP_CHECK */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END SHOOOT_STOP_CHECK */
-}
-
-/* USER CODE BEGIN Header_RS485_SENT_TASK */
-/**
-* @brief Function implementing the rs485 thread.
-* @param argument: Not used
-* @retval None
-*/
-/* USER CODE END Header_RS485_SENT_TASK */
-__weak void RS485_SENT_TASK(void const * argument)
-{
-  /* USER CODE BEGIN RS485_SENT_TASK */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END RS485_SENT_TASK */
-}
-
 /* USER CODE BEGIN Header_READ_KEY_TASK */
 /**
 * @brief Function implementing the read_key thread.
@@ -343,6 +283,42 @@ __weak void READ_KEY_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END READ_KEY_TASK */
+}
+
+/* USER CODE BEGIN Header_ERROR_DETECTION_TASK */
+/**
+* @brief Function implementing the ERROR_DETECTION thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_ERROR_DETECTION_TASK */
+__weak void ERROR_DETECTION_TASK(void const * argument)
+{
+  /* USER CODE BEGIN ERROR_DETECTION_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END ERROR_DETECTION_TASK */
+}
+
+/* USER CODE BEGIN Header_CHASSIS_TASK */
+/**
+* @brief Function implementing the myTask09 thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_CHASSIS_TASK */
+__weak void CHASSIS_TASK(void const * argument)
+{
+  /* USER CODE BEGIN CHASSIS_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END CHASSIS_TASK */
 }
 
 /* Private application code --------------------------------------------------*/
