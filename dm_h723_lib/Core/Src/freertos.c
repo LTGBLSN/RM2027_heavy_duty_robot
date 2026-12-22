@@ -58,6 +58,7 @@ osThreadId ERROR_DETECTIONHandle;
 osThreadId myTask09Handle;
 osThreadId state_computeHandle;
 osThreadId arm_taskHandle;
+osThreadId yaw_motorHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -75,6 +76,7 @@ void ERROR_DETECTION_TASK(void const * argument);
 void CHASSIS_TASK(void const * argument);
 void STATE_COMPUTE_TASK(void const * argument);
 void ARM_TASK(void const * argument);
+void YAW_MOTOR_TASK(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -164,6 +166,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of arm_task */
   osThreadDef(arm_task, ARM_TASK, osPriorityIdle, 0, 512);
   arm_taskHandle = osThreadCreate(osThread(arm_task), NULL);
+
+  /* definition and creation of yaw_motor */
+  osThreadDef(yaw_motor, YAW_MOTOR_TASK, osPriorityIdle, 0, 512);
+  yaw_motorHandle = osThreadCreate(osThread(yaw_motor), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -367,6 +373,24 @@ __weak void ARM_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END ARM_TASK */
+}
+
+/* USER CODE BEGIN Header_YAW_MOTOR_TASK */
+/**
+* @brief Function implementing the yaw_motor thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_YAW_MOTOR_TASK */
+__weak void YAW_MOTOR_TASK(void const * argument)
+{
+  /* USER CODE BEGIN YAW_MOTOR_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END YAW_MOTOR_TASK */
 }
 
 /* Private application code --------------------------------------------------*/
