@@ -59,6 +59,8 @@ osThreadId myTask09Handle;
 osThreadId state_computeHandle;
 osThreadId arm_taskHandle;
 osThreadId yaw_motorHandle;
+osThreadId shoot_taskHandle;
+osThreadId check_stopHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -77,6 +79,8 @@ void CHASSIS_TASK(void const * argument);
 void STATE_COMPUTE_TASK(void const * argument);
 void ARM_TASK(void const * argument);
 void YAW_MOTOR_TASK(void const * argument);
+void SHOOT_TASK(void const * argument);
+void SHOOT_STOP_TASK(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -170,6 +174,14 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of yaw_motor */
   osThreadDef(yaw_motor, YAW_MOTOR_TASK, osPriorityIdle, 0, 512);
   yaw_motorHandle = osThreadCreate(osThread(yaw_motor), NULL);
+
+  /* definition and creation of shoot_task */
+  osThreadDef(shoot_task, SHOOT_TASK, osPriorityIdle, 0, 256);
+  shoot_taskHandle = osThreadCreate(osThread(shoot_task), NULL);
+
+  /* definition and creation of check_stop */
+  osThreadDef(check_stop, SHOOT_STOP_TASK, osPriorityIdle, 0, 256);
+  check_stopHandle = osThreadCreate(osThread(check_stop), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -391,6 +403,42 @@ __weak void YAW_MOTOR_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END YAW_MOTOR_TASK */
+}
+
+/* USER CODE BEGIN Header_SHOOT_TASK */
+/**
+* @brief Function implementing the shoot_task thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_SHOOT_TASK */
+__weak void SHOOT_TASK(void const * argument)
+{
+  /* USER CODE BEGIN SHOOT_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END SHOOT_TASK */
+}
+
+/* USER CODE BEGIN Header_SHOOT_STOP_TASK */
+/**
+* @brief Function implementing the check_stop thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_SHOOT_STOP_TASK */
+__weak void SHOOT_STOP_TASK(void const * argument)
+{
+  /* USER CODE BEGIN SHOOT_STOP_TASK */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END SHOOT_STOP_TASK */
 }
 
 /* Private application code --------------------------------------------------*/

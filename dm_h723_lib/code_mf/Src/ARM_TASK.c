@@ -60,7 +60,7 @@ void arm_motor_angle_compute()
     }
     else
     {
-        LZEL05_04.give_angle = ARM_MIN_ANGLE ;
+        LZEL05_04.give_angle = ARM_MAX_ANGLE ;
     }
 
 

@@ -22,14 +22,14 @@ void CAN_SENT_TASK()
         if(rcData.rc.s[0] == 2 )
         {
             MIT_CAN_SENT(MIT_GIVE_CURRENT);
-            // FDCAN_DJI_motors(
-            //     CHASSIS_3508_ID1_GIVEN_CURRENT,
-            //     CHASSIS_3508_ID2_GIVEN_CURRENT,
-            //     CHASSIS_3508_ID3_GIVEN_CURRENT,
-            //     CHASSIS_3508_ID4_GIVEN_CURRENT,
-            //     0x200, CAN_CHANNEL_1);
             FDCAN_DJI_motors(
-                0,
+                CHASSIS_3508_ID1_GIVEN_CURRENT,
+                CHASSIS_3508_ID2_GIVEN_CURRENT,
+                CHASSIS_3508_ID3_GIVEN_CURRENT,
+                CHASSIS_3508_ID4_GIVEN_CURRENT,
+                0x200, CAN_CHANNEL_1);
+            FDCAN_DJI_motors(
+                SHOOT_3508_ID5_GIVEN_CURRENT,
                 0,
                 0,
                 0,

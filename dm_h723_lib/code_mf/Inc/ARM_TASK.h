@@ -49,9 +49,8 @@
 
 #define ARM_VZ_MOTOR_MAX_SPEED 20.0f
 
-#define ARM_MAX_ANGLE   -3.14f
-#define ARM_MID_ANGLE   -1.57f
-#define ARM_MIN_ANGLE   -0.0f
+#define ARM_MAX_ANGLE   3.3f
+#define ARM_MIN_ANGLE   0.0f
 
 #define CLAW_OPEN_ANGLE  1.81f
 // #define CLAW_CLOSE_ANGLE 0.05f

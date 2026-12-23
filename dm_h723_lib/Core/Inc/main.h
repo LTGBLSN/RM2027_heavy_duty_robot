@@ -66,6 +66,8 @@ extern int16_t CHASSIS_3508_ID4_GIVEN_CURRENT ;
 
 extern uint8_t head_state ;
 
+extern float SHOOT_3508_ID5_GIVEN_SPEED;
+extern int16_t SHOOT_3508_ID5_GIVEN_CURRENT;
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/
