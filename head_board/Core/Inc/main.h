@@ -48,6 +48,16 @@ extern float INS_degree[3] ;
 
 
 extern int16_t KEY_STATE ;
+
+extern int16_t FRICTION_WHEEL_3510_ID1_GIVEN_SPEED;
+extern int16_t FRICTION_WHEEL_3510_ID2_GIVEN_SPEED;
+
+extern int16_t FRICTION_WHEEL_3510_ID1_GIVEN_CURRENT ;
+extern int16_t FRICTION_WHEEL_3510_ID2_GIVEN_CURRENT ;
+
+extern float yaw_imu_preprocess ;
+
+
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/

@@ -1,0 +1,8 @@
+//
+// Created by 21481 on 2026/12/23.
+//
+
+#ifndef DM_H723_LIB_BOARD_CAN_COM_H
+#define DM_H723_LIB_BOARD_CAN_COM_H
+
+#endif //DM_H723_LIB_BOARD_CAN_COM_H

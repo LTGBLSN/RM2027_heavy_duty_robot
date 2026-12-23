@@ -110,6 +110,7 @@
 #define LZEL05_T_MIN (-6.0f)
 #define LZEL05_T_MAX 6.0f
 
+extern struct mit_motor DM4310_01_CHASSIS_BOARD ;
 extern struct mit_motor DM4310_02 ;
 
 struct mit_motor{

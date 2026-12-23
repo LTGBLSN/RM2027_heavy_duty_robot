@@ -56,6 +56,7 @@ osThreadId can_sentHandle;
 osThreadId read_keyHandle;
 osThreadId gimbal_taskHandle;
 osThreadId error_detectionHandle;
+osThreadId board_can_comHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -71,6 +72,7 @@ void CAN_SENT_TASK(void const * argument);
 void READ_KEY_TASK(void const * argument);
 void GIMBAL_TASK(void const * argument);
 void ERROR_DETECTION_TASK(void const * argument);
+void BOARD_CAN_COM(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -152,6 +154,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of error_detection */
   osThreadDef(error_detection, ERROR_DETECTION_TASK, osPriorityIdle, 0, 256);
   error_detectionHandle = osThreadCreate(osThread(error_detection), NULL);
+
+  /* definition and creation of board_can_com */
+  osThreadDef(board_can_com, BOARD_CAN_COM, osPriorityIdle, 0, 512);
+  board_can_comHandle = osThreadCreate(osThread(board_can_com), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -319,6 +325,24 @@ __weak void ERROR_DETECTION_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END ERROR_DETECTION_TASK */
+}
+
+/* USER CODE BEGIN Header_BOARD_CAN_COM */
+/**
+* @brief Function implementing the board_can_com thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_BOARD_CAN_COM */
+__weak void BOARD_CAN_COM(void const * argument)
+{
+  /* USER CODE BEGIN BOARD_CAN_COM */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END BOARD_CAN_COM */
 }
 
 /* Private application code --------------------------------------------------*/

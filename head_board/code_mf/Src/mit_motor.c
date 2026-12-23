@@ -7,13 +7,18 @@
 #include "main.h"
 #include "fdcan.h"
 
+struct mit_motor DM4310_01_CHASSIS_BOARD ;
 struct mit_motor DM4310_02 ;
 
 void mit_motor_init()
 {
+    memset(&DM4310_01_CHASSIS_BOARD, 0, sizeof(DM4310_01_CHASSIS_BOARD));//清零
+    DM4310_01_CHASSIS_BOARD.motor_type = DM4310 ;
+    DM4310_01_CHASSIS_BOARD.can_id = 0x01 ;
+    DM4310_01_CHASSIS_BOARD.can_master_id = 0x11 ;
+    DM4310_01_CHASSIS_BOARD.can_channel = CAN_CHANNEL_3 ;
+    DM4310_01_CHASSIS_BOARD.give_tor = 0.0f ;
 
-
-    //第一个电机
     memset(&DM4310_02, 0, sizeof(DM4310_02));//清零
     DM4310_02.motor_type = DM4310 ;
     DM4310_02.can_id = 0x02 ;

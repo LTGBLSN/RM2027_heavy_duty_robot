@@ -58,9 +58,16 @@ float INS_quat[4] = {1.0f, 0.0f, 0.0f, 0.0f};
 float INS_angle[3] = {0.0f, 0.0f, 0.0f};
 float INS_degree[3] = {0.0f, 0.0f, 0.0f};
 
-
-
 int16_t KEY_STATE ;
+
+int16_t FRICTION_WHEEL_3510_ID1_GIVEN_SPEED;
+int16_t FRICTION_WHEEL_3510_ID2_GIVEN_SPEED;
+
+int16_t FRICTION_WHEEL_3510_ID1_GIVEN_CURRENT ;
+int16_t FRICTION_WHEEL_3510_ID2_GIVEN_CURRENT ;
+
+float yaw_imu_preprocess ;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

@@ -18,12 +18,12 @@ void CAN_SENT_TASK()
 {
     while (1)
     {
-        FDCAN_DJI_motors(
-                0,
-                0,
-                0,
-                0,
-                0x200, CAN_CHANNEL_1);
+        // FDCAN_DJI_motors(
+        //         FRICTION_WHEEL_3510_ID1_GIVEN_CURRENT,
+        //         FRICTION_WHEEL_3510_ID2_GIVEN_CURRENT,
+        //         0,
+        //         0,
+        //         0x200, CAN_CHANNEL_1);
         MIT_CAN_SENT(MIT_NO_CURRENT);
 
 
