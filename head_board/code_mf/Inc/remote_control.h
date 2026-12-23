@@ -9,11 +9,12 @@
 
 #define DBUS 0
 #define SBUS 1
+#define OFFBOARD 2
 
 #define FLY_SKY 0
 #define POKET 1
 
-#define REMOTE_TYPE SBUS//遥控器协议切换，DBUS或SBUS
+#define REMOTE_TYPE OFFBOARD//遥控器协议切换，DBUS或SBUS
 #define SBUS_RC_TYPE FLY_SKY //sbus遥控器品牌切换
 
 

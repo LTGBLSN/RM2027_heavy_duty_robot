@@ -61,6 +61,7 @@ osThreadId arm_taskHandle;
 osThreadId yaw_motorHandle;
 osThreadId shoot_taskHandle;
 osThreadId check_stopHandle;
+osThreadId board_can_comHandle;
 
 /* Private function prototypes -----------------------------------------------*/
 /* USER CODE BEGIN FunctionPrototypes */
@@ -81,6 +82,7 @@ void ARM_TASK(void const * argument);
 void YAW_MOTOR_TASK(void const * argument);
 void SHOOT_TASK(void const * argument);
 void SHOOT_STOP_TASK(void const * argument);
+void BOARD_CAN_COM(void const * argument);
 
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
 
@@ -182,6 +184,10 @@ void MX_FREERTOS_Init(void) {
   /* definition and creation of check_stop */
   osThreadDef(check_stop, SHOOT_STOP_TASK, osPriorityIdle, 0, 256);
   check_stopHandle = osThreadCreate(osThread(check_stop), NULL);
+
+  /* definition and creation of board_can_com */
+  osThreadDef(board_can_com, BOARD_CAN_COM, osPriorityIdle, 0, 512);
+  board_can_comHandle = osThreadCreate(osThread(board_can_com), NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -439,6 +445,24 @@ __weak void SHOOT_STOP_TASK(void const * argument)
     osDelay(1);
   }
   /* USER CODE END SHOOT_STOP_TASK */
+}
+
+/* USER CODE BEGIN Header_BOARD_CAN_COM */
+/**
+* @brief Function implementing the board_can_com thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_BOARD_CAN_COM */
+__weak void BOARD_CAN_COM(void const * argument)
+{
+  /* USER CODE BEGIN BOARD_CAN_COM */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END BOARD_CAN_COM */
 }
 
 /* Private application code --------------------------------------------------*/

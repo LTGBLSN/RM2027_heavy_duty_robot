@@ -7,6 +7,8 @@
 #include "DJI_motors.h"
 #include "mit_motor.h"
 #include "can_receive.h"
+#include "BOARD_CAN_COM.h"
+
 
 //motor data read
 #define get_motor_measure(ptr, data)                                    \
@@ -106,6 +108,14 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                     get_motor_measure(&motor_can3_data[i], rx_data);
                     break;
                 }
+
+                case 0xA1:
+                {
+                    can_com_rx_rc(rx_data);
+                    break;
+                }
+
+
                 default:
                     break;
             }

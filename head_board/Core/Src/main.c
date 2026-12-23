@@ -68,6 +68,7 @@ int16_t FRICTION_WHEEL_3510_ID2_GIVEN_CURRENT ;
 
 float yaw_imu_preprocess ;
 
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

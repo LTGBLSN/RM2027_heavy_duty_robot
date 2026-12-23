@@ -41,9 +41,9 @@ void GIMBAL_TASK()
         friction_wheel_speed_control();
         friction_wheel_pid_control();
 
-        // motor_gimbal_angle_compute();
+        motor_gimbal_angle_compute();
         // pid_preprocess();
-        // motor_gimbal_pid_compute();
+        motor_gimbal_pid_compute();
 
 
         osDelay(1);
@@ -53,19 +53,16 @@ void GIMBAL_TASK()
 
 void friction_wheel_speed_control()
 {
-    // if (rcData.rc.s[3] == 3 | rcData.rc.s[3] == 2)
-    // {
-    //     FRICTION_WHEEL_3510_ID1_GIVEN_SPEED = (int16_t) -FRICTION_WHEEL_SHOOT_SPEED;
-    //     FRICTION_WHEEL_3510_ID2_GIVEN_SPEED = (int16_t) FRICTION_WHEEL_SHOOT_SPEED;
-    //
-    // } else
-    // {
-    //     FRICTION_WHEEL_3510_ID1_GIVEN_SPEED = 0;
-    //     FRICTION_WHEEL_3510_ID2_GIVEN_SPEED = 0;
-    // }
+    if (rcData.rc.s[3] == 3 | rcData.rc.s[3] == 2)
+    {
+        FRICTION_WHEEL_3510_ID1_GIVEN_SPEED = (int16_t) -FRICTION_WHEEL_SHOOT_SPEED;
+        FRICTION_WHEEL_3510_ID2_GIVEN_SPEED = (int16_t) FRICTION_WHEEL_SHOOT_SPEED;
 
-    FRICTION_WHEEL_3510_ID1_GIVEN_SPEED = (int16_t) -FRICTION_WHEEL_SHOOT_SPEED;
-    FRICTION_WHEEL_3510_ID2_GIVEN_SPEED = (int16_t) FRICTION_WHEEL_SHOOT_SPEED;
+    } else
+    {
+        FRICTION_WHEEL_3510_ID1_GIVEN_SPEED = 0;
+        FRICTION_WHEEL_3510_ID2_GIVEN_SPEED = 0;
+    }
 }
 
 
@@ -214,7 +211,7 @@ void motor_gimbal_pid_compute()
     DM4310_01_CHASSIS_BOARD.give_tor = yaw_speed_pid_loop(DM4310_01_CHASSIS_BOARD.give_speed); //速度环
 
     DM4310_02.give_speed = pitch_angle_from_bmi088_pid_loop(DM4310_02.give_angle); //角度环
-    DM4310_02.give_tor = pitch_speed_from_bmi088_pid_loop(DM4310_02.give_speed); //速度环
+    DM4310_02.give_tor = -pitch_speed_from_bmi088_pid_loop(DM4310_02.give_speed); //速度环
 }
 
 

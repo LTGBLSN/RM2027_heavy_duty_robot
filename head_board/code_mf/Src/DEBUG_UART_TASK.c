@@ -15,15 +15,25 @@ void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%f,%f,%f,%f,%f \r\n",
-            DM4310_02.give_angle,
-            imu_data_from_board_BMI088_mahony.pitch_radian_angle,
-            DM4310_02.give_speed,
-            imu_data_from_board_BMI088_mahony.pitch_radian_vel,
-            DM4310_02.give_tor
-            );
+        usart1_printf("%f,%f,%f,%f,%f,%d \r\n",
+                      DM4310_02.give_angle,
+                      imu_data_from_board_BMI088_mahony.pitch_degree_angle,
+                      DM4310_02.give_speed,
+                      imu_data_from_board_BMI088_mahony.pitch_radian_vel,
+                      DM4310_02.give_tor,
+                      rcData.rc.s[1]
+        );
+
+
+        // usart1_printf("%d,%d,%d,%d,%d \r\n",
+        //               rcData.rc.ch[2],
+        //               rcData.rc.ch[3],
+        //               rcData.rc.ch[4],
+        //               rcData.rc.s[1],
+        //               rcData.rc.s[3]
+        // );
+
         // usart1_printf("hello world \r\n");
         osDelay(1);
     }
 }
-

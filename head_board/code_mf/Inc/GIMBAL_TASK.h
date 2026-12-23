@@ -23,11 +23,11 @@
 #define YAW_6020_ID1_SPEED_PID_KI_MAX    10000.0f
 
 
-#define PITCH_6020_ID3_SPEED_PID_KP        2000.0f//15000.0f带上测速模块
-#define PITCH_6020_ID3_SPEED_PID_KI        80.0f
+#define PITCH_6020_ID3_SPEED_PID_KP        1.0f
+#define PITCH_6020_ID3_SPEED_PID_KI        0.01f
 #define PITCH_6020_ID3_SPEED_PID_KD        0.0f
-#define PITCH_6020_ID3_SPEED_PID_OUT_MAX   25000.0f
-#define PITCH_6020_ID3_SPEED_PID_KI_MAX    13000.0f
+#define PITCH_6020_ID3_SPEED_PID_OUT_MAX   3.0f
+#define PITCH_6020_ID3_SPEED_PID_KI_MAX    2.0f
 
 #define PITCH_6020_ID3_ANGLE_PID_KP        0.15f
 #define PITCH_6020_ID3_ANGLE_PID_KI        0.0f
@@ -58,8 +58,8 @@
 #define MOUSE_IN_PITCH_KP (-0.001f)
 #define MOUSE_IN_YAW_KP (-0.002f)
 
-#define PITCH_ANGLE_MIN (-25.0f)
-#define PITCH_ANGLE_MAX 25.0f
+#define PITCH_ANGLE_MIN (-30.0f)
+#define PITCH_ANGLE_MAX 20.0f
 
 void motor_gimbal_angle_compute();
 
