@@ -75,7 +75,21 @@ void arm_motor_speed_compute()
     {
         if (rcData.rc.s[3] == 1)
         {
-            LZEL05_03.give_speed = ARM_VZ_MOTOR_MAX_SPEED;
+
+
+            if (HAL_GPIO_ReadPin(KEY_DOWN_GPIO_Port, KEY_DOWN_Pin) == 0)
+            {
+                LZEL05_03.give_speed = 0.0f ;
+
+            }
+
+
+
+            else
+            {
+                LZEL05_03.give_speed = ARM_VZ_MOTOR_MAX_SPEED;
+            }
+
         }
         else if (rcData.rc.s[3] == 3)
         {
@@ -83,7 +97,17 @@ void arm_motor_speed_compute()
         }
         else if (rcData.rc.s[3] == 2)
         {
-            LZEL05_03.give_speed = -ARM_VZ_MOTOR_MAX_SPEED;
+            if (HAL_GPIO_ReadPin(KEY_HIGH_GPIO_Port, KEY_HIGH_Pin) == 0)
+            {
+                LZEL05_03.give_speed = 0.0f ;
+            }
+            else
+            {
+                LZEL05_03.give_speed = -ARM_VZ_MOTOR_MAX_SPEED;
+            }
+
+
+
         }
         else
         {

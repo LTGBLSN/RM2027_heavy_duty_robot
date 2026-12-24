@@ -93,10 +93,14 @@ void Error_Handler(void);
 #define ACC_CS_GPIO_Port GPIOC
 #define GYRO_CS_Pin GPIO_PIN_3
 #define GYRO_CS_GPIO_Port GPIOC
+#define KEY_HIGH_Pin GPIO_PIN_9
+#define KEY_HIGH_GPIO_Port GPIOE
 #define ACC_INT_Pin GPIO_PIN_10
 #define ACC_INT_GPIO_Port GPIOE
 #define GYRO_INT_Pin GPIO_PIN_12
 #define GYRO_INT_GPIO_Port GPIOE
+#define KEY_DOWN_Pin GPIO_PIN_13
+#define KEY_DOWN_GPIO_Port GPIOE
 #define KEY_Pin GPIO_PIN_15
 #define KEY_GPIO_Port GPIOA
 

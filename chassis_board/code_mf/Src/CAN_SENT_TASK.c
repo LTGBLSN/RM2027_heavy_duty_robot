@@ -34,6 +34,8 @@ void CAN_SENT_TASK()
                 0,
                 0,
                 0x1FF, CAN_CHANNEL_1);
+
+
         }
 
         else
