@@ -7,6 +7,7 @@
 #include "cmsis_os.h"
 #include "DJI_motors.h"
 #include "GET_RC_TASK.h"
+#include "mit_motor.h"
 #include "STATE_COMPUTE_TASK.h"
 
 pid_type_def chassis_3508_ID1_speed_pid;
@@ -103,14 +104,28 @@ void gimbal_speed_get()
 
 void gimbal_to_chassis_speed_compute()
 {
-    chassis_vx = GIMBAL_2CHASSIS_VX_KP * gimbal_vx;
-    chassis_vy = GIMBAL_2CHASSIS_VY_KP * gimbal_vy;
 
-    // float relative_angle_rad = ((float )motor_can1_data[4].ecd - YAW_MID_ECD) * (2.0f * (float )M_PI / 8192.0f);
-    // float cos_theta = cosf(relative_angle_rad);
-    // float sin_theta = sinf(relative_angle_rad);
-    // chassis_vx = GIMBAL_2CHASSIS_VX_KP * ( gimbal_vx * cos_theta + gimbal_vy * sin_theta) ;
-    // chassis_vy = GIMBAL_2CHASSIS_VY_KP * (-gimbal_vx * sin_theta + gimbal_vy * cos_theta);
+
+    if (head_state == NO_HEAD)
+    {
+        chassis_vx = GIMBAL_2CHASSIS_VX_KP * gimbal_vx;
+        chassis_vy = GIMBAL_2CHASSIS_VY_KP * gimbal_vy;
+    }
+    else if (head_state == HAVE_HEAD)
+    {
+        float relative_angle_rad = DM4310_01.return_angle - YAW_MID_ECD;
+        float cos_theta = cosf(relative_angle_rad);
+        float sin_theta = sinf(relative_angle_rad);
+        chassis_vx = GIMBAL_2CHASSIS_VX_KP * ( gimbal_vx * cos_theta + gimbal_vy * sin_theta) ;
+        chassis_vy = GIMBAL_2CHASSIS_VY_KP * (-gimbal_vx * sin_theta + gimbal_vy * cos_theta);
+    }
+    else
+    {
+        chassis_vx = 0.0f ;
+        chassis_vy = 0.0f ;
+    }
+
+
 
 
 }
@@ -122,28 +137,22 @@ void chassis_vround_compute()
     {
         chassis_vround = CHASSIS_FOLLOW_GIMBAL_PID_OUT_MAX * (float)rcData.rc.ch[3]/660.0f;
     }
+    else if (head_state == HAVE_HEAD)
+    {
+        if (rcData.rc.ch[4] > 0)
+        {
+            chassis_vround = CHASSIS_FOLLOW_GIMBAL_PID_OUT_MAX;
+        }
+        else
+        {
+            chassis_follow_gimbal();
+            // chassis_vround = 0.0f;
+        }
+    }
     else
     {
         chassis_vround = 0.0f;
     }
-
-
-    // if (rcData.rc.s[0] == 1)
-    // {
-    //     if (rcData.key.v & KEY_PRESSED_OFFSET_Q)
-    //     {
-    //         chassis_follow_gimbal();
-    //     }
-    //     else
-    //     {
-    //         chassis_vround = 2000;
-    //     }
-    //
-    // }
-    // else
-    // {
-    //     chassis_follow_gimbal();
-    // }
 
 }
 
@@ -164,7 +173,7 @@ void chassis_follow_gimbal()
     // {
     //     COMPUTE_YAW_ECD_ERROR =raw_error;
     // }
-    // chassis_vround = chassis_follow_gimbal_pid_loop(0);
+    chassis_vround = chassis_follow_gimbal_pid_loop(0);
 }
 
 
@@ -259,10 +268,10 @@ void chassis_follow_gimbal_pid_init(void)
 
 float chassis_follow_gimbal_pid_loop(float chassis_follow_gimbal_set_loop)
 {
-    // PID_calc(&chassis_follow_gimbal_pid, COMPUTE_YAW_ECD_ERROR, chassis_follow_gimbal_set_loop);
-    // float chassis_follow_gimbal_given_current_loop = (float)(chassis_follow_gimbal_pid.out);
-    //
-    // return chassis_follow_gimbal_given_current_loop ;
+    PID_calc(&chassis_follow_gimbal_pid, DM4310_01.return_angle, chassis_follow_gimbal_set_loop);
+    float chassis_follow_gimbal_given_current_loop = (float)(chassis_follow_gimbal_pid.out);
+
+    return chassis_follow_gimbal_given_current_loop ;
 
 }
 

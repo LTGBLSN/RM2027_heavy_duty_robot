@@ -16,11 +16,11 @@ void DEBUG_UART_TASK()
     while (1)
     {
         usart1_printf("%f,%f,%f,%f,%f,%d \r\n",
-                      DM4310_02.give_angle,
-                      imu_data_from_board_BMI088_mahony.pitch_degree_angle,
-                      DM4310_02.give_speed,
-                      imu_data_from_board_BMI088_mahony.pitch_radian_vel,
-                      DM4310_02.give_tor,
+                      DM4310_01_CHASSIS_BOARD.give_angle,
+                      imu_data_from_board_BMI088_mahony.yaw_degree_angle,
+                      DM4310_01_CHASSIS_BOARD.give_speed,
+                      imu_data_from_board_BMI088_mahony.yaw_radian_vel,
+                      DM4310_01_CHASSIS_BOARD.give_tor,
                       rcData.rc.s[1]
         );
 

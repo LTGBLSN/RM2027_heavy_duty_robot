@@ -13,14 +13,14 @@
 #define YAW_6020_ID1_ANGLE_PID_KP        0.2f//0.2f
 #define YAW_6020_ID1_ANGLE_PID_KI        0.0f
 #define YAW_6020_ID1_ANGLE_PID_KD        0.0f
-#define YAW_6020_ID1_ANGLE_PID_OUT_MAX   20.0f
+#define YAW_6020_ID1_ANGLE_PID_OUT_MAX   10.0f
 #define YAW_6020_ID1_ANGLE_PID_KI_MAX    0.0f
 
-#define YAW_6020_ID1_SPEED_PID_KP        10000.0f//20000.0f
-#define YAW_6020_ID1_SPEED_PID_KI        80.0f
+#define YAW_6020_ID1_SPEED_PID_KP        1.0f
+#define YAW_6020_ID1_SPEED_PID_KI        0.01f
 #define YAW_6020_ID1_SPEED_PID_KD        0.0f
-#define YAW_6020_ID1_SPEED_PID_OUT_MAX   25000.0f
-#define YAW_6020_ID1_SPEED_PID_KI_MAX    10000.0f
+#define YAW_6020_ID1_SPEED_PID_OUT_MAX   3.0f
+#define YAW_6020_ID1_SPEED_PID_KI_MAX    2.0f
 
 
 #define PITCH_6020_ID3_SPEED_PID_KP        1.0f
@@ -53,7 +53,7 @@
 #define FRICTION_WHEEL_SHOOT_SPEED 3000.0f
 
 #define PITCH_RC_IN_KP (-0.0005f)
-#define YAW_RC_IN_KP (-0.001f)
+#define YAW_RC_IN_KP (-0.0005f)
 
 #define MOUSE_IN_PITCH_KP (-0.001f)
 #define MOUSE_IN_YAW_KP (-0.002f)

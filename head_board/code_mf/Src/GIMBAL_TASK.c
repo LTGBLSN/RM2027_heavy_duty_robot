@@ -38,12 +38,21 @@ void GIMBAL_TASK()
 
     while (1)
     {
-        friction_wheel_speed_control();
-        friction_wheel_pid_control();
+        if (rcData.rc.s[1] == 2)
+        {
+            friction_wheel_speed_control();
+            friction_wheel_pid_control();
 
-        motor_gimbal_angle_compute();
-        // pid_preprocess();
-        motor_gimbal_pid_compute();
+            motor_gimbal_angle_compute();
+            pid_preprocess();
+            motor_gimbal_pid_compute();
+        }
+        else
+        {
+            DM4310_01_CHASSIS_BOARD.give_angle = imu_data_from_board_BMI088_mahony.yaw_degree_angle;
+
+        }
+
 
 
         osDelay(1);
@@ -142,7 +151,7 @@ void rc_pitch_input_normalization()
     // float PITCH_GIVEN_ANGLE_COMPUTE = PITCH_6020_ID3_GIVEN_ANGLE + (PITCH_RC_IN_KP * (float) rcData.rc.ch[2]);
     float PITCH_GIVEN_ANGLE_COMPUTE =
         PITCH_ANGLE_MIN + (
-            ((-rcData.rc.ch[2]) + DBUS_CHANNEL_HALF_RANGE) / (DBUS_CHANNEL_HALF_RANGE * 2.0f)  *
+            ((rcData.rc.ch[2]) + DBUS_CHANNEL_HALF_RANGE) / (DBUS_CHANNEL_HALF_RANGE * 2.0f)  *
             (PITCH_ANGLE_MAX - PITCH_ANGLE_MIN)
             );
 
@@ -208,6 +217,8 @@ void pid_preprocess()
 void motor_gimbal_pid_compute()
 {
     DM4310_01_CHASSIS_BOARD.give_speed = yaw_angle_pid_loop(DM4310_01_CHASSIS_BOARD.give_angle);
+    // DM4310_01_CHASSIS_BOARD.give_speed = 0.01f * rcData.rc.ch[3];
+
     DM4310_01_CHASSIS_BOARD.give_tor = yaw_speed_pid_loop(DM4310_01_CHASSIS_BOARD.give_speed); //速度环
 
     DM4310_02.give_speed = pitch_angle_from_bmi088_pid_loop(DM4310_02.give_angle); //角度环

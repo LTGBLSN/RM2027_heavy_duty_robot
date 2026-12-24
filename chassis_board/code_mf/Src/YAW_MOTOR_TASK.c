@@ -25,6 +25,10 @@ void YAW_MOTOR_TASK()
         {
             yaw_4310_01_tor_compute();
         }
+        else if (head_state == HAVE_HEAD)
+        {
+            //此处由can中断更新角度
+        }
         else
         {
             DM4310_01.give_tor = 0.0f;

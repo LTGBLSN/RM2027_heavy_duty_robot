@@ -15,10 +15,8 @@ void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%f,%d,%d \r\n",
-            SHOOT_3508_ID5_GIVEN_SPEED,
-            SHOOT_3508_ID5_GIVEN_CURRENT,
-            motor_can1_data[4].speed_rpm);
+        usart1_printf("%f \r\n",
+            chassis_vround);
 
         // usart1_printf("%f,%f,%f,%f,%f \r\n",
         //     LZEL05_04.give_speed,

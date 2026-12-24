@@ -93,7 +93,7 @@ void arm_motor_speed_compute()
     }
     else
     {
-
+        LZEL05_03.give_speed = 0.0f ;
     }
 }
 

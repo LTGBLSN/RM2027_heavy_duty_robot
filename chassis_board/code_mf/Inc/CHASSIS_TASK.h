@@ -34,7 +34,7 @@
 
 
 
-#define CHASSIS_FOLLOW_GIMBAL_PID_KP   2.0f
+#define CHASSIS_FOLLOW_GIMBAL_PID_KP   3000.0f
 #define CHASSIS_FOLLOW_GIMBAL_PID_KI   0.0f
 #define CHASSIS_FOLLOW_GIMBAL_PID_KD   0.0f
 #define CHASSIS_FOLLOW_GIMBAL_PID_OUT_MAX   2000.0f
@@ -42,7 +42,7 @@
 
 
 
-#define YAW_MID_ECD 7503
+#define YAW_MID_ECD 0.0f
 
 #define CHASSIS_MAX_VX_SPEED 2.0f //底盘最大移动速度，仅作为系数，未映射物理单位
 #define CHASSIS_MAX_VY_SPEED 2.0f //底盘最大移动速度，仅作为系数，未映射物理单位

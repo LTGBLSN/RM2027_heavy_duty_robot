@@ -8,6 +8,8 @@
 #include "mit_motor.h"
 #include "can_receive.h"
 
+#include "BOARD_CAN_COM.h"
+
 //motor data read
 #define get_motor_measure(ptr, data)                                    \
     {                                                                   \
@@ -130,6 +132,11 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                 {
                     mit_motors_parse(&DM4310_01, rx_data ,DM4310_01.motor_type);
                     DM4310_01.last_online_time = HAL_GetTick() ;
+                    break;
+                }
+                case 0xA2:
+                {
+                    can_com_rx_float(rx_data);
                     break;
                 }
 

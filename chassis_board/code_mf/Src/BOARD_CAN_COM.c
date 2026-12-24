@@ -4,10 +4,13 @@
 
 #include "BOARD_CAN_COM.h"
 
+#include <string.h>
+
 #include "can_receive.h"
 #include "fdcan.h"
 #include "cmsis_os.h"
 #include "GET_RC_TASK.h"
+#include "STATE_COMPUTE_TASK.h"
 
 
 void BOARD_CAN_COM()
@@ -88,4 +91,26 @@ void board_can_com_rc(int16_t rc_ch_A, int16_t rc_ch_B, int16_t rc_ch_C, uint8_t
         {
         }
     }
+}
+
+
+
+void can_com_rx_float(const uint8_t rx_data[8])
+{
+    uint32_t bits_A = ((uint32_t)rx_data[0] << 24)
+                    | ((uint32_t)rx_data[1] << 16)
+                    | ((uint32_t)rx_data[2] << 8)
+                    |  (uint32_t)rx_data[3];
+
+    uint32_t bits_B = ((uint32_t)rx_data[4] << 24)
+                    | ((uint32_t)rx_data[5] << 16)
+                    | ((uint32_t)rx_data[6] << 8)
+                    |  (uint32_t)rx_data[7];
+
+    if (head_state == HAVE_HEAD)
+    {
+        memcpy(&DM4310_01.give_tor, &bits_A, sizeof(bits_A));
+    }
+
+    // memcpy(&rx_motor_tor_B, &bits_B, sizeof(bits_B));
 }
