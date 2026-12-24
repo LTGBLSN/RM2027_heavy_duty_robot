@@ -15,15 +15,15 @@ void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%f \r\n",
-            chassis_vround);
+        // usart1_printf("%f \r\n",
+        //     chassis_vround);
 
-        // usart1_printf("%f,%f,%f,%f,%f \r\n",
-        //     LZEL05_04.give_speed,
-        //     LZEL05_04.return_speed,
-        //     LZEL05_04.give_angle,
-        //     LZEL05_04.return_angle,
-        //     LZEL05_04.give_tor);
+        usart1_printf("%f,%f,%f,%f,%f \r\n",
+            LZEL05_05.give_speed,
+            LZEL05_05.return_speed,
+            LZEL05_05.give_angle,
+            LZEL05_05.return_angle, 
+            LZEL05_05.give_tor);
         osDelay(1);
     }
 }

@@ -81,6 +81,8 @@ uint8_t head_state = NO_HEAD;
 float SHOOT_3508_ID5_GIVEN_SPEED;
 int16_t SHOOT_3508_ID5_GIVEN_CURRENT;
 
+uint32_t head_com_online_time = 0;
+
 
 
 /* USER CODE END PV */

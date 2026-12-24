@@ -107,9 +107,12 @@ void can_com_rx_float(const uint8_t rx_data[8])
                     | ((uint32_t)rx_data[6] << 8)
                     |  (uint32_t)rx_data[7];
 
+    head_com_online_time = HAL_GetTick();
+
     if (head_state == HAVE_HEAD)
     {
         memcpy(&DM4310_01.give_tor, &bits_A, sizeof(bits_A));
+
     }
 
     // memcpy(&rx_motor_tor_B, &bits_B, sizeof(bits_B));

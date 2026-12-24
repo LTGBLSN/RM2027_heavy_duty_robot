@@ -68,6 +68,9 @@ extern uint8_t head_state ;
 
 extern float SHOOT_3508_ID5_GIVEN_SPEED;
 extern int16_t SHOOT_3508_ID5_GIVEN_CURRENT;
+
+extern uint32_t head_com_online_time;
+
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/

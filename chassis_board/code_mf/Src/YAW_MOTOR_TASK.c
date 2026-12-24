@@ -28,6 +28,10 @@ void YAW_MOTOR_TASK()
         else if (head_state == HAVE_HEAD)
         {
             //此处由can中断更新角度
+            if (HAL_GetTick() - head_com_online_time > 100)
+            {
+                DM4310_01.give_tor = 0.0f;
+            }
         }
         else
         {
