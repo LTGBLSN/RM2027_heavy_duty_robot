@@ -39,7 +39,7 @@ void BOARD_CAN_COM()
         }
 
 
-        osDelay(1);
+        osDelay(10);
     }
 }
 
@@ -102,10 +102,6 @@ void can_com_rx_float(const uint8_t rx_data[8])
                     | ((uint32_t)rx_data[2] << 8)
                     |  (uint32_t)rx_data[3];
 
-    uint32_t bits_B = ((uint32_t)rx_data[4] << 24)
-                    | ((uint32_t)rx_data[5] << 16)
-                    | ((uint32_t)rx_data[6] << 8)
-                    |  (uint32_t)rx_data[7];
 
     head_com_online_time = HAL_GetTick();
 
@@ -114,6 +110,4 @@ void can_com_rx_float(const uint8_t rx_data[8])
         memcpy(&DM4310_01.give_tor, &bits_A, sizeof(bits_A));
 
     }
-
-    // memcpy(&rx_motor_tor_B, &bits_B, sizeof(bits_B));
 }
