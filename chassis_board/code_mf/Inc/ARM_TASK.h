@@ -6,7 +6,9 @@
 #define DM_H723_LIB_ARM_TASK_H
 #include "pid.h"
 
-
+#define GX 0
+#define ZK 1
+#define PROJECT GX
 // Speed PID
 #define ARM_LZEL05_SPEED_PID_OUT_MAX   6.0f
 #define ARM_LZEL05_SPEED_PID_KI_MAX    1.0f
@@ -16,10 +18,22 @@
 #define ARM_LZEL05_ID3_SPEED_PID_KI   0.0f
 #define ARM_LZEL05_ID3_SPEED_PID_KD   0.0f
 
+
+#if PROJECT == GX
+
 #define ARM_LZEL05_ID4_SPEED_PID_KP   1.2f
 #define ARM_LZEL05_ID4_SPEED_PID_KI   0.1f
 #define ARM_LZEL05_ID4_SPEED_PID_KD   0.0f
 
+#endif
+
+#if PROJECT == ZK
+
+#define ARM_LZEL05_ID4_SPEED_PID_KP   1.2f
+#define ARM_LZEL05_ID4_SPEED_PID_KI   0.1f
+#define ARM_LZEL05_ID4_SPEED_PID_KD   0.0f
+
+#endif
 
 
 
@@ -42,9 +56,23 @@
 #define ARM_LZEL05_ID3_ANGLE_PID_KI   0.0f
 #define ARM_LZEL05_ID3_ANGLE_PID_KD   0.0f
 
+#if PROJECT == GX
+
 #define ARM_LZEL05_ID4_ANGLE_PID_KP   10.0f
 #define ARM_LZEL05_ID4_ANGLE_PID_KI   0.0f
 #define ARM_LZEL05_ID4_ANGLE_PID_KD   0.0f
+
+#endif
+
+#if PROJECT == ZK
+
+#define ARM_LZEL05_ID4_ANGLE_PID_KP   10.0f
+#define ARM_LZEL05_ID4_ANGLE_PID_KI   0.0f
+#define ARM_LZEL05_ID4_ANGLE_PID_KD   0.0f
+
+#endif
+
+
 
 #define ARM_LZEL05_ID5_ANGLE_PID_KP   10.0f
 #define ARM_LZEL05_ID5_ANGLE_PID_KI   0.0f
